@@ -894,3 +894,55 @@ section.block.bg-dark {
     .gallery figure:nth-child(n) { grid-column: span 1; }
     .gallery figure:nth-child(1), .gallery figure:nth-child(5):last-child { grid-column: span 2; }
 }
+
+/* =========================================================
+   v4 — Fire service tagline, 8-service grid, Products page
+   ========================================================= */
+.service-tagline { color: var(--green-600) !important; font-weight: 700; font-family: var(--font-display); font-size: 1rem !important; margin: -4px 0 10px !important; flex: 0 !important; }
+
+/* 8 services: the CTA card fills the last slot of the 3-column grid */
+.grid > .service-cta { grid-column: span 1; padding: 34px 28px; }
+.grid > .service-cta h3 { font-size: 1.45rem; }
+@media (max-width: 1080px) { .grid > .service-cta { grid-column: span 2; } }
+@media (max-width: 720px) { .grid > .service-cta { grid-column: span 1; } }
+
+/* Products */
+.product-toolbar { display: flex; flex-direction: column; gap: 18px; align-items: center; margin-bottom: 10px; }
+.product-search { position: relative; width: 100%; max-width: 560px; }
+.product-search i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.product-search input {
+    width: 100%; padding: 16px 20px 16px 50px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.9);
+    background: rgba(255,255,255,.92); font-family: inherit; font-size: 1rem; color: var(--ink);
+    box-shadow: 0 10px 30px -14px rgba(11,33,64,.25); transition: .25s;
+}
+.product-search input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 4px rgba(46,139,62,.15); }
+.product-filters { margin-bottom: 0; }
+.product-count { text-align: center; color: var(--ink-2); font-size: .9rem; margin: 18px 0 26px; }
+.product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.product-grid.four { grid-template-columns: repeat(4, 1fr); }
+.product-card {
+    display: flex; flex-direction: column; border-radius: 24px; overflow: hidden;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 10px 30px -14px rgba(11,33,64,.22); transition: transform .45s var(--ease), box-shadow .45s var(--ease);
+}
+.product-card:hover { transform: translateY(-8px); box-shadow: var(--shadow); background: #fff; }
+.product-card.hide { display: none; }
+.product-img { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: linear-gradient(135deg, #EEF2F7, #E3E9F1); }
+.product-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.product-card:hover .product-img img { transform: scale(1.06); }
+.product-body { padding: 22px 22px 24px; display: flex; flex-direction: column; flex: 1; }
+.product-cat { font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--green-600); margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+.product-body h3 { font-size: 1.15rem; margin-bottom: 8px; }
+.product-body > p { color: var(--ink-2); font-size: .92rem; margin-bottom: 14px; }
+.product-feats { list-style: none; margin-bottom: 20px; flex: 1; }
+.product-feats li { font-size: .86rem; color: var(--ink); display: flex; gap: 8px; align-items: baseline; margin-bottom: 5px; }
+.product-feats i { color: var(--green); font-size: .75rem; }
+.product-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.product-actions .btn { flex: 1; padding: 10px 12px; font-size: .84rem; }
+.product-empty { display: none; text-align: center; padding: 50px 20px; color: var(--ink-2); }
+.product-empty i { font-size: 2.6rem; color: #B8C4D4; margin-bottom: 12px; }
+.product-empty p { margin-bottom: 16px; }
+@media (max-width: 1080px) { .product-grid, .product-grid.four { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 960px) { nav ul li a.nav-link { padding: 9px 8px; } }
+@media (max-width: 620px) { .product-grid, .product-grid.four { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .product-filters { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; width: 100%; padding-bottom: 6px; } .product-filters button { flex-shrink: 0; } }

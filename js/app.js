@@ -20,7 +20,8 @@ const serviceData = [
     { name: "Smart Door Lock Systems", short: "Smart Door Locks", desc: "Automated door locks integrated with smart systems for offices, homes, and industrial facilities.", icon: "fas fa-lock", image: "images/images3.jpg", tag: "New" },
     { name: "ICT Networking & Telecommunication", short: "ICT Networking", desc: "Reliable network infrastructure design and installation for businesses.", icon: "fas fa-network-wired", image: "images/images4.jpg", tag: null },
     { name: "Home Automation & Smart Lighting", short: "Home Automation", desc: "Automated lighting, climate control, and smart home solutions for comfort and security.", icon: "fas fa-house-signal", image: "images/images5.jpg", tag: "Smart" },
-    { name: "Solar Power Systems", short: "Solar Power", desc: "Renewable energy solutions including solar panels, inverters, and energy management.", icon: "fas fa-solar-panel", image: "images/images6.jpg", tag: "Eco" }
+    { name: "Solar Power Systems", short: "Solar Power", desc: "Renewable energy solutions including solar panels, inverters, and energy management.", icon: "fas fa-solar-panel", image: "images/images6.jpg", tag: "Eco" },
+    { name: "Fire Alarms & Emergency Systems", short: "Fire Alarms", tagline: "Protecting What Matters Most, 24/7.", desc: "We specialize in the expert installation and management of fire alarm and emergency systems, backed by dedicated 24/7 emergency services. Whether you are outfitting a new building or need immediate support, our team delivers fast, reliable life-safety solutions you can count on day or night.", icon: "fas fa-fire-extinguisher", image: "images/fire-service.jpg", tag: "24/7" }
 ];
 
 const industryData = [
@@ -36,7 +37,7 @@ const industryData = [
             { icon: "fas fa-eye-slash", title: "Perimeter blind spots", problem: "Long walls and dark corners are hard to watch around the clock.", fix: "HD & night-vision CCTV with central monitoring" },
             { icon: "fas fa-plug-circle-xmark", title: "Power interruptions", problem: "Outages can leave gates, cameras and alarms offline.", fix: "Solar & battery backup for critical systems" }
         ],
-        solutions: [0, 1, 2, 3, 4, 6],
+        solutions: [0, 1, 2, 3, 4, 6, 7],
         scope: ["Site security assessment & system design", "Anti-ram hydraulic bollards and vehicle barriers", "Visitor screening area & full-height turnstiles", "Biometric and card-based access control with audit trails", "CCTV control room design and installation", "Dedicated, secure network for security systems", "Solar and backup power for critical equipment", "Staff training, maintenance and 24/7 support"],
         gallery: [
             { src: "images/ind-government.jpg", cap: "Secured vehicle entrance with hydraulic bollards" },
@@ -64,7 +65,7 @@ const industryData = [
             { icon: "fas fa-key", title: "Lost & copied keys", problem: "Physical keys are easy to lose, copy or forget.", fix: "Smart locks with PIN, card or phone access" },
             { icon: "fas fa-bolt", title: "Frequent power cuts", problem: "Outages switch off gates, cameras and lights.", fix: "Solar power with battery backup" }
         ],
-        solutions: [1, 3, 5, 6, 2, 0],
+        solutions: [1, 3, 5, 6, 2, 0, 7],
         scope: ["Estate security survey & design", "Gatehouse CCTV and perimeter cameras", "Automated gates, boom barriers & intercoms", "Smart door locks for individual homes", "Home automation & smart lighting", "Solar backup for gates, cameras and lighting", "Remote viewing on residents' phones", "Maintenance plans and 24/7 support"],
         gallery: [
             { src: "images/ind-residential.jpg", cap: "Gated estate entrance with guardhouse" },
@@ -91,7 +92,7 @@ const industryData = [
             { icon: "fas fa-laptop", title: "Asset & data theft", problem: "Laptops and server rooms are high-value targets.", fix: "Restricted-zone access & CCTV" },
             { icon: "fas fa-clock", title: "After-hours security", problem: "Empty offices are vulnerable at night and weekends.", fix: "Remote monitoring & smart locks" }
         ],
-        solutions: [2, 4, 1, 3, 6],
+        solutions: [2, 4, 1, 3, 6, 7],
         scope: ["Lobby turnstiles and visitor management", "Card, PIN and biometric door access", "Office-wide CCTV coverage", "Structured cabling, Wi-Fi and server rooms", "Smart locks for meeting rooms & stores", "Backup power for network & security", "Integration with existing systems", "Maintenance and support"],
         gallery: [
             { src: "images/ind-office.jpg", cap: "Office lobby with speed-gate turnstiles" },
@@ -118,7 +119,7 @@ const industryData = [
             { icon: "fas fa-draw-polygon", title: "Large perimeters", problem: "Long fence lines are difficult to patrol.", fix: "Floodlit perimeter with smart cameras" },
             { icon: "fas fa-industry", title: "Costly downtime", problem: "Power and network failures halt production.", fix: "Solar backup & robust networking" }
         ],
-        solutions: [1, 0, 2, 4, 6],
+        solutions: [1, 0, 2, 4, 6, 7],
         scope: ["Perimeter and yard CCTV coverage", "Vehicle gates, boom barriers & bollards", "Staff turnstiles and time-tracking access", "Restricted access to stores & control rooms", "Site-wide industrial networking", "Solar and backup power systems", "Central monitoring room", "Preventive maintenance & support"],
         gallery: [
             { src: "images/ind-industrial.jpg", cap: "Floodlit industrial perimeter" },
@@ -145,7 +146,7 @@ const industryData = [
             { icon: "fas fa-map-location-dot", title: "Large campuses", problem: "Multiple buildings and open grounds are hard to monitor.", fix: "Campus-wide CCTV & networking" },
             { icon: "fas fa-heart-pulse", title: "Zero-downtime needs", problem: "Power cuts can affect critical equipment and safety.", fix: "Solar & battery backup systems" }
         ],
-        solutions: [1, 2, 3, 4, 6],
+        solutions: [1, 2, 3, 4, 6, 7],
         scope: ["Gate and reception access control", "CCTV for corridors, wards, classrooms & grounds", "Restricted access for pharmacies, labs & offices", "Campus networking and Wi-Fi", "Smart locks for stores and staff rooms", "Solar and backup power", "Central monitoring", "Training and ongoing support"],
         gallery: [
             { src: "images/ind-health.jpg", cap: "Hospital entrance with dome cameras" },
@@ -172,7 +173,7 @@ const industryData = [
             { icon: "fas fa-bed", title: "Guest room security", problem: "Traditional keys are easy to lose and copy.", fix: "Smart locks & access cards" },
             { icon: "fas fa-lightbulb", title: "Energy costs", problem: "Lighting and climate run around the clock.", fix: "Smart lighting & solar power" }
         ],
-        solutions: [1, 0, 3, 5, 2, 6],
+        solutions: [1, 0, 3, 5, 2, 6, 7],
         scope: ["Discreet CCTV for lobbies, parking & corridors", "Driveway and drop-off bollards", "Smart locks for guest rooms", "Staff-only zone access control", "Smart lighting and automation", "Guest and back-of-house networking", "Solar power to cut energy costs", "Maintenance and support"],
         gallery: [
             { src: "images/ind-hospitality.jpg", cap: "Hotel entrance with security bollards" },
@@ -199,7 +200,7 @@ const industryData = [
             { icon: "fas fa-id-badge", title: "Staff-only areas", problem: "Operations rooms must be restricted.", fix: "Card & biometric access control" },
             { icon: "fas fa-tower-broadcast", title: "Connectivity", problem: "Cameras and systems need a reliable network.", fix: "Robust ICT networking" }
         ],
-        solutions: [1, 2, 0, 4, 6],
+        solutions: [1, 2, 0, 4, 6, 7],
         scope: ["Concourse and platform CCTV", "Passenger and staff turnstiles", "Vehicle barriers and bollards at depots", "Restricted access for operations rooms", "Terminal-wide networking", "Backup and solar power", "Central monitoring room", "Maintenance and 24/7 support"],
         gallery: [
             { src: "images/ind-transport.jpg", cap: "Terminal concourse with turnstiles" },
@@ -226,6 +227,73 @@ const portfolioData = [
     { title: "Rooftop Solar Installation", place: null, cat: "Solar", desc: "Solar panels & inverter backup", img: "images/solar-install.jpg" },
     { title: "CCTV Camera Installation", place: null, cat: "Surveillance", desc: "Exterior dome cameras", img: "images/team-install.jpg" },
     { title: "Solar Power System", place: null, cat: "Solar", desc: "Residential solar array", img: "images/images6.jpg" }
+];
+
+/* Products — CCTV range first, the rest drawn from our services.
+   `service` links each product to its service in serviceData. */
+const productCategories = ["CCTV & Surveillance", "Fire & Emergency", "Access Control", "Smart Locks", "Perimeter Security", "Networking", "Home Automation", "Solar Power"];
+const productData = [
+    { id: "cctv-dome", cat: "CCTV & Surveillance", service: 1, name: "HD Dome Camera", img: "images/prod-cctv-dome.jpg", badge: "Popular",
+      desc: "Discreet ceiling or wall-mounted camera for receptions, offices, shops and corridors.",
+      features: ["High-definition video", "Infrared night vision", "Indoor & outdoor models"] },
+    { id: "cctv-bullet", cat: "CCTV & Surveillance", service: 1, name: "Outdoor Bullet Camera", img: "images/gov-perimeter.jpg", badge: null,
+      desc: "Weatherproof camera for gates, perimeters, parking and building exteriors.",
+      features: ["Long-range night vision", "Weather-resistant housing", "Visible deterrent"] },
+    { id: "cctv-ptz", cat: "CCTV & Surveillance", service: 1, name: "PTZ Camera", img: "images/ind-industrial.jpg", badge: null,
+      desc: "Pan, tilt and zoom camera that covers large yards, car parks and compounds.",
+      features: ["Remote pan, tilt & zoom", "Wide-area coverage", "Ideal for control rooms"] },
+    { id: "cctv-nvr", cat: "CCTV & Surveillance", service: 1, name: "NVR / DVR Recorder", img: "images/images4.jpg", badge: null,
+      desc: "Records and stores footage from all your cameras, with playback on your phone.",
+      features: ["Continuous recording", "Remote viewing on mobile", "Expandable storage"] },
+    { id: "cctv-room", cat: "CCTV & Surveillance", service: 1, name: "Surveillance Room Setup", img: "images/images1.jpg", badge: "Complete solution",
+      desc: "Full monitoring room with screens, recorders and workstations for your security team.",
+      features: ["Multi-screen video wall", "Central monitoring", "Design to installation"] },
+
+    { id: "fire-panel", cat: "Fire & Emergency", service: 7, name: "Fire Alarm Control Panel", img: "images/fire-service.jpg", badge: "New",
+      desc: "The heart of your fire alarm system — monitors every detector and triggers alarms instantly.",
+      features: ["Zone & device status display", "Connects detectors & sounders", "Battery backup"] },
+    { id: "fire-detectors", cat: "Fire & Emergency", service: 7, name: "Smoke & Heat Detectors", img: "images/fire-service.jpg", badge: null,
+      desc: "Early warning detectors for offices, homes, kitchens, warehouses and plant rooms.",
+      features: ["Smoke and heat detection", "Ceiling-mounted", "Linked to the alarm panel"] },
+    { id: "fire-callpoints", cat: "Fire & Emergency", service: 7, name: "Call Points & Sounders", img: "images/fire-service.jpg", badge: null,
+      desc: "Manual break-glass call points with loud sounders and strobes to alert everyone fast.",
+      features: ["Manual alarm activation", "Audible & visual alerts", "Placed on escape routes"] },
+    { id: "fire-emergency-light", cat: "Fire & Emergency", service: 7, name: "Emergency Lighting & Exit Signs", img: "images/fire-service.jpg", badge: null,
+      desc: "Lights the way out when power fails, guiding people safely to exits.",
+      features: ["Automatic on power failure", "Illuminated exit signs", "Escape-route coverage"] },
+
+    { id: "turnstile", cat: "Access Control", service: 2, name: "Full-Height Turnstile", img: "images/images2.jpg", badge: null,
+      desc: "Robust one-person-at-a-time entry for factories, estates, schools and terminals.",
+      features: ["Anti-tailgating", "Card, PIN or biometric", "Heavy-duty steel"] },
+    { id: "access-reader", cat: "Access Control", service: 2, name: "Biometric & Card Reader", img: "images/gov-screening.jpg", badge: null,
+      desc: "Controls who opens which door, with a full log of every entry.",
+      features: ["Fingerprint, card & PIN", "Entry logs & reports", "Works with turnstiles & doors"] },
+
+    { id: "smart-lock", cat: "Smart Locks", service: 3, name: "Smart Door Lock", img: "images/images3.jpg", badge: "New",
+      desc: "Keyless entry for homes, offices and hotel rooms — no more lost or copied keys.",
+      features: ["PIN, card or phone access", "Auto-locking", "Access history"] },
+
+    { id: "bollard", cat: "Perimeter Security", service: 0, name: "Hydraulic Road Bollard", img: "images/images.jpg", badge: "Popular",
+      desc: "Retractable bollards that stop unauthorised vehicles at entrances and frontages.",
+      features: ["Hydraulic rise & retract", "Vehicle access control", "Manual override options"] },
+    { id: "boom-barrier", cat: "Perimeter Security", service: 0, name: "Automatic Boom Barrier", img: "images/ind-industrial.jpg", badge: null,
+      desc: "Fast vehicle control for estates, car parks, depots and industrial gates.",
+      features: ["Remote, card or button control", "Pairs with gate cameras", "Backup power ready"] },
+
+    { id: "network", cat: "Networking", service: 4, name: "Network Cabinets & Cabling", img: "images/images4.jpg", badge: null,
+      desc: "Structured cabling, network cabinets, switches and Wi-Fi for reliable connectivity.",
+      features: ["Structured cabling", "Switches & Wi-Fi", "Server room setup"] },
+
+    { id: "smart-home", cat: "Home Automation", service: 5, name: "Smart Lighting & Home Automation", img: "images/images5.jpg", badge: "Smart",
+      desc: "Control lighting, climate and security from your phone or a wall panel.",
+      features: ["App & voice control", "Scheduled scenes", "Energy savings"] },
+
+    { id: "solar-panels", cat: "Solar Power", service: 6, name: "Solar Panels", img: "images/images6.jpg", badge: "Eco",
+      desc: "Rooftop and ground-mounted solar arrays that cut your electricity bills.",
+      features: ["Residential & commercial", "Professional mounting", "Lower power bills"] },
+    { id: "solar-inverter", cat: "Solar Power", service: 6, name: "Inverters & Battery Backup", img: "images/solar-install.jpg", badge: null,
+      desc: "Keeps your security systems, lights and essentials running through outages.",
+      features: ["Automatic changeover", "Battery storage", "Powers security systems"] }
 ];
 
 const generalFaqs = [
@@ -311,6 +379,21 @@ function addService(index, btn) {
         setTimeout(() => { btn.classList.remove('added'); btn.innerHTML = html; delete btn.dataset.busy; }, 1600);
     }
     showToast(`${s.name} added to your inquiry list`);
+}
+function addProduct(id, btn) {
+    const p = productData.find(x => x.id === id);
+    const key = 'p:' + id;
+    const existing = cart.find(item => item.id === key);
+    if (existing) existing.quantity += 1; else cart.push({ id: key, name: p.name, quantity: 1 });
+    updateCartUI(); saveCart();
+    const badge = $('#cartBadge');
+    badge.classList.remove('bump'); void badge.offsetWidth; badge.classList.add('bump');
+    if (btn && !btn.dataset.busy) {
+        const html = btn.innerHTML; btn.dataset.busy = '1';
+        btn.classList.add('added'); btn.innerHTML = '<i class="fas fa-check"></i> Added';
+        setTimeout(() => { btn.classList.remove('added'); btn.innerHTML = html; delete btn.dataset.busy; }, 1600);
+    }
+    showToast(`${p.name} added to your inquiry list`);
 }
 function saveCart() { localStorage.setItem('cretechCart', JSON.stringify(cart)); }
 function loadCart() { try { cart = JSON.parse(localStorage.getItem('cretechCart')) || []; } catch (e) { cart = []; } updateCartUI(); }
@@ -437,10 +520,79 @@ function serviceCard(s, index, delay) {
         </div>
         <div class="service-body">
             <h3>${s.name}</h3>
+            ${s.tagline ? `<p class="service-tagline">${s.tagline}</p>` : ''}
             <p>${s.desc}</p>
             <button class="btn btn-navy btn-sm add-to-cart" onclick="addService(${index}, this)"><i class="fas fa-plus"></i> Add to Inquiry</button>
         </div>
     </article>`;
+}
+
+function productCard(p, delay) {
+    return `
+    <article class="product-card reveal" data-delay="${delay}" data-cat="${p.cat}" data-search="${escapeHtml((p.name + ' ' + p.cat + ' ' + p.desc + ' ' + p.features.join(' ')).toLowerCase())}">
+        <div class="product-img">
+            ${p.badge ? `<span class="service-tag">${p.badge}</span>` : ''}
+            <img src="${p.img}" alt="${escapeHtml(p.name)}" loading="lazy">
+        </div>
+        <div class="product-body">
+            <span class="product-cat"><i class="${serviceData[p.service].icon}"></i> ${p.cat}</span>
+            <h3>${p.name}</h3>
+            <p>${p.desc}</p>
+            <ul class="product-feats">${p.features.map(f => `<li><i class="fas fa-check"></i>${f}</li>`).join('')}</ul>
+            <div class="product-actions">
+                <button class="btn btn-navy btn-sm" onclick="addProduct('${p.id}', this)"><i class="fas fa-plus"></i> Add to Inquiry</button>
+                <a class="btn btn-outline btn-sm" href="${waLink(`Hello Cretech Systems, I'd like a price for: ${p.name}`)}" target="_blank" rel="noopener" aria-label="Ask about ${escapeHtml(p.name)} on WhatsApp"><i class="fab fa-whatsapp"></i> Get price</a>
+            </div>
+        </div>
+    </article>`;
+}
+
+function renderProducts() {
+    return `
+    ${pageHero('Our <span style="color:var(--glow)">Products</span>', 'Quality security, fire safety, automation and energy equipment — supplied, installed and supported by our engineers.', ['Products'], { image: 'images/images1.jpg', tags: ['Professional installation', 'Prices on request', 'After-sales support'] })}
+    <section class="block bg-surface">
+        <div class="container">
+            <div class="product-toolbar reveal">
+                <div class="product-search"><i class="fas fa-magnifying-glass"></i><input id="productSearch" type="search" placeholder="Search products, e.g. camera, solar, smoke detector" aria-label="Search products"></div>
+                <div class="filters product-filters">${['All', ...productCategories].map((c, i) => `<button class="${i === 0 ? 'active' : ''}" data-pfilter="${c}">${c}</button>`).join('')}</div>
+            </div>
+            <p class="product-count" id="productCount"></p>
+            <div class="product-grid">${productData.map((p, i) => productCard(p, i % 3 + 1)).join('')}</div>
+            <div class="product-empty" id="productEmpty"><i class="fas fa-box-open"></i><p>No products match your search.</p><a class="btn btn-green btn-sm" href="${waLink('Hello Cretech Systems, I am looking for a product that is not on your website.')}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Ask us on WhatsApp</a></div>
+            <div class="service-cta reveal" style="margin-top:40px;">
+                <i class="fas fa-boxes-stacked sc-bg"></i>
+                <span class="kicker" style="color:var(--glow)">Can't find it?</span>
+                <h3>We supply more than we list here.</h3>
+                <p>Tell us what you need and we'll recommend the right equipment, then install and support it.</p>
+                <div class="sc-actions">
+                    <a class="btn btn-green" data-page="contact" href="#contact">Request a Quote <i class="fas fa-arrow-right"></i></a>
+                    <button class="btn btn-ghost" onclick="toggleCart(true)"><i class="fas fa-clipboard-list"></i> View inquiry list</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    ${ctaBand()}`;
+}
+
+function initProductFilters() {
+    // Only the Products page has the search box; the home page teaser reuses the grid without it.
+    const grid = $('.product-grid'); if (!grid || !$('#productSearch')) return;
+    let cat = 'All';
+    const apply = () => {
+        const q = $('#productSearch').value.trim().toLowerCase();
+        let shown = 0;
+        $$('.product-card', grid).forEach(card => {
+            const ok = (cat === 'All' || card.dataset.cat === cat) && (!q || q.split(/\s+/).every(w => card.dataset.search.includes(w)));
+            card.classList.toggle('hide', !ok); if (ok) { shown++; card.classList.add('in'); }
+        });
+        $('#productCount').textContent = `Showing ${shown} of ${productData.length} products`;
+        $('#productEmpty').style.display = shown ? 'none' : 'block';
+    };
+    $$('[data-pfilter]').forEach(b => b.addEventListener('click', () => {
+        cat = b.dataset.pfilter; $$('[data-pfilter]').forEach(x => x.classList.toggle('active', x === b)); apply();
+    }));
+    $('#productSearch').addEventListener('input', apply);
+    apply();
 }
 
 function serviceCta() {
@@ -551,7 +703,7 @@ function renderHome() {
                 </div>
                 <div class="hero-trust reveal" data-delay="4">
                     <div><strong>24/7</strong><span>Support &amp; monitoring</span></div>
-                    <div><strong>7</strong><span>Core solutions</span></div>
+                    <div><strong>${serviceData.length}</strong><span>Core solutions</span></div>
                     <div><strong>2020</strong><span>Protecting since</span></div>
                 </div>
             </div>
@@ -618,6 +770,18 @@ function renderHome() {
     <section class="block">
         <div class="container">
             <div class="section-head">
+                <span class="kicker reveal">Products</span>
+                <h2 class="section-title reveal" data-delay="1">Featured CCTV products</h2>
+                <p class="section-subtitle reveal" data-delay="2">Professional cameras and recorders, supplied and installed by our engineers.</p>
+            </div>
+            <div class="product-grid four">${productData.filter(p => p.cat === 'CCTV & Surveillance').slice(0, 4).map((p, i) => productCard(p, i + 1)).join('')}</div>
+            <div style="text-align:center;margin-top:40px;" class="reveal"><a class="btn btn-green" data-page="products" href="#products">View all ${productData.length} products <i class="fas fa-arrow-right"></i></a></div>
+        </div>
+    </section>
+
+    <section class="block bg-surface">
+        <div class="container">
+            <div class="section-head">
                 <span class="kicker reveal">Industries</span>
                 <h2 class="section-title reveal" data-delay="1">Solutions built for your sector</h2>
                 <p class="section-subtitle reveal" data-delay="2">Every environment has different risks. Choose your industry to see how we protect it.</p>
@@ -631,8 +795,8 @@ function renderHome() {
         <div class="container" style="position:relative;">
             <div class="stats reveal">
                 <div class="stat"><strong>24<em>/</em>7</strong><span>Emergency support</span></div>
-                <div class="stat"><strong data-count="7">0</strong><span>Integrated solutions</span></div>
-                <div class="stat"><strong data-count="7">0</strong><span>Industries served</span></div>
+                <div class="stat"><strong data-count="${serviceData.length}">0</strong><span>Integrated solutions</span></div>
+                <div class="stat"><strong data-count="${industryData.length}">0</strong><span>Industries served</span></div>
                 <div class="stat"><strong>2020</strong><span>Protecting Kenya since</span></div>
             </div>
             <div class="features">
@@ -998,7 +1162,7 @@ function stepLb(d) { lbIndex = (lbIndex + d + lbItems.length) % lbItems.length; 
 function closeLightbox() { $('#lightbox').classList.remove('open'); document.body.style.overflow = ''; }
 
 /* ---------- ROUTING ---------- */
-const PAGES = { home: renderHome, about: renderAbout, services: renderServices, industries: renderIndustries, portfolio: renderPortfolio, contact: renderContact };
+const PAGES = { home: renderHome, about: renderAbout, services: renderServices, products: renderProducts, industries: renderIndustries, portfolio: renderPortfolio, contact: renderContact };
 function resolvePage(page) {
     if (PAGES[page]) return { html: PAGES[page](), nav: page, title: page };
     if (page.startsWith('industry-')) {
@@ -1018,7 +1182,7 @@ function renderPage(page) {
         : `${r.title.charAt(0).toUpperCase() + r.title.slice(1)} | Cretech Systems`;
     $('#mainContactForm')?.addEventListener('submit', handleContactSubmit);
     $$('#mainContactForm input, #mainContactForm textarea').forEach(i => i.addEventListener('input', () => i.closest('.field').classList.remove('invalid')));
-    initReveal(); initSlider(); initPortfolioFilters();
+    initReveal(); initSlider(); initPortfolioFilters(); initProductFilters();
 }
 function navigateTo(page) {
     closeMenu();
