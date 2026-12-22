@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Cretech Systems | Technology Built for the Future | Security & Automation Experts Nairobi</title>
-    <meta name="description" content="Cretech Systems Limited - Leading provider of security systems, CCTV, access control, hydraulic bollards, ICT networking, home automation, and solar solutions in Nairobi, Kenya.">
+    <meta name="description" content="Cretech Systems Limited - Leading provider of security systems, CCTV, access control, hydraulic bollards, ICT networking, home automation, and solar solutions across Kenya and Africa.">
     <meta name="keywords" content="security systems Nairobi, CCTV installation Kenya, fire alarm systems, access control, hydraulic bollards, home automation, solar panels, ICT networking, Cretech Systems">
     <meta name="author" content="Cretech Systems Limited">
     <meta property="og:title" content="Cretech Systems | Security & Automation Solutions">
@@ -14,6 +14,7 @@
     <meta name="theme-color" content="#07162B">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="canonical" href="https://cretechsystems.co.ke">
+    <link rel="preconnect" href="https://api.web3forms.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
@@ -97,10 +98,21 @@
             <span>Total items</span>
             <span id="cartTotal">0</span>
         </div>
-        <div class="cart-actions">
-            <button class="btn btn-outline btn-sm" id="clearCart">Clear</button>
-            <button class="btn btn-green btn-block" id="checkoutBtn"><i class="fab fa-whatsapp"></i> Send Inquiry on WhatsApp</button>
-        </div>
+        <form id="inquiryForm" class="inquiry-form" novalidate>
+            <p class="iq-title">Your contact details</p>
+            <input name="name" type="text" placeholder="Full name *" autocomplete="name" aria-label="Full name">
+            <div class="iq-row">
+                <input name="phone" type="tel" placeholder="Phone *" autocomplete="tel" aria-label="Phone number">
+                <input name="email" type="email" placeholder="Email *" autocomplete="email" aria-label="Email address">
+            </div>
+            <textarea name="note" rows="2" placeholder="Site location or notes (optional)" aria-label="Notes"></textarea>
+            <div id="inquiryError" class="iq-error" role="alert"></div>
+            <div class="cart-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="clearCart">Clear</button>
+                <button type="submit" class="btn btn-green btn-block" id="checkoutBtn"><i class="fas fa-paper-plane"></i> Send Inquiry</button>
+            </div>
+            <button type="button" class="iq-wa" id="waInquiryBtn"><i class="fab fa-whatsapp"></i> Prefer WhatsApp? Send it there instead</button>
+        </form>
     </div>
 </aside>
 
@@ -112,7 +124,7 @@
                     <svg><use href="#logo-mark"/></svg>
                     <span class="logo-text"><strong>CRETECH</strong><span>SYSTEMS LTD</span></span>
                 </a>
-                <p><span class="tagline">"Technology built for the future."</span><br>Integrated security, automation, ICT and solar solutions for homes, businesses and institutions across Kenya.</p>
+                <p><span class="tagline">"Technology built for the future."</span><br>Integrated security, automation, ICT and solar solutions for homes, businesses and institutions across Kenya and Africa.</p>
                 <div class="social-links">
                     <a href="https://www.facebook.com/share/1CzJatLrLb/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
                     <a href="https://www.linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>

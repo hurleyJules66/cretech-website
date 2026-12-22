@@ -3,33 +3,71 @@
    ========================================================= */
 
 /* ---------- SETTINGS (edit these) ---------- */
-// Paste your Formspree endpoint here, e.g. "https://formspree.io/f/abcdwxyz".
-// Leave it empty and the contact form sends messages through WhatsApp instead.
-// (The old endpoint "mkgwqgwv" no longer exists on Formspree, which is why messages were failing.)
-const FORMSPREE_ENDPOINT = "";
 const WA_NUMBER = "254724083199";
 const PHONE_DISPLAY = "+254 724 083 199";
 const PHONE_TEL = "+254724083199";
 const EMAIL = "info.creationstechsolutions254@gmail.com";
+// Quote requests, inquiry lists and newsletter signups are emailed through Web3Forms (web3forms.com, free).
+// Get an access key: open web3forms.com, enter the email that should receive inquiries, and the key is
+// emailed to you. Paste it below. While it is empty, the forms fall back to sending through WhatsApp.
+const WEB3FORMS_KEY = "";
+const FORM_ENDPOINT = WEB3FORMS_KEY ? 'https://api.web3forms.com/submit' : '';
+
+/* Sends fields to the inbox. Resolves to { ok, message }; never throws. */
+async function sendEmail(fields) {
+    if (!FORM_ENDPOINT) return { ok: false };
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 20000);
+    try {
+        const res = await fetch(FORM_ENDPOINT, {
+            method: 'POST', keepalive: true, signal: ctrl.signal,
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+                access_key: WEB3FORMS_KEY, from_name: 'Cretech Systems website',
+                subject: fields._subject, replyto: fields.email,
+                ...Object.fromEntries(Object.entries(fields).filter(([k]) => k !== '_subject'))
+            })
+        });
+        const data = await res.json().catch(() => ({}));
+        const ok = res.ok && String(data.success) === 'true';
+        // e.g. "This form needs Activation…" until the Activate Form email has been clicked.
+        if (!ok) console.warn('Email not delivered:', res.status, data.message || data);  // reason from Web3Forms
+        return { ok, message: data.message || '' };
+    } catch (err) { console.warn('Email not delivered:', err.name === 'AbortError' ? 'timed out' : err.message); return { ok: false }; }
+    finally { clearTimeout(timer); }
+}
 
 /* ---------- DATA ---------- */
 const serviceData = [
-    { name: "Hydraulic Road Bollards", short: "Road Bollards", desc: "High-security retractable bollards for vehicle control and perimeter protection.", icon: "fas fa-road-barrier", image: "images/images.jpg", tag: "Popular" },
-    { name: "CCTV & Surveillance Rooms", short: "CCTV & Surveillance", desc: "Advanced CCTV systems and surveillance room setups for monitoring critical areas.", icon: "fas fa-video", image: "images/images1.jpg", tag: "Best Seller" },
+    { name: "Hydraulic Road Bollards", short: "Controlled Parking", desc: "High-security retractable bollards for vehicle control and perimeter protection.", icon: "fas fa-road-barrier", image: "images/images.jpg", tag: "Popular" },
+    { name: "CCTV & Surveillance Systems", short: "Security Control", desc: "Advanced HD dome, bullet and PTZ camera systems for monitoring critical areas, with remote viewing on your phone.", icon: "fas fa-video", image: "images/prod-cctv-dome.jpg", tag: "Best Seller" },
     { name: "Full-Height Turnstiles & Access Control", short: "Access Control", desc: "Secure pedestrian access with full-height turnstiles and modern access control systems.", icon: "fas fa-door-open", image: "images/images2.jpg", tag: null },
     { name: "Smart Door Lock Systems", short: "Smart Door Locks", desc: "Automated door locks integrated with smart systems for offices, homes, and industrial facilities.", icon: "fas fa-lock", image: "images/images3.jpg", tag: "New" },
     { name: "ICT Networking & Telecommunication", short: "ICT Networking", desc: "Reliable network infrastructure design and installation for businesses.", icon: "fas fa-network-wired", image: "images/images4.jpg", tag: null },
     { name: "Home Automation & Smart Lighting", short: "Home Automation", desc: "Automated lighting, climate control, and smart home solutions for comfort and security.", icon: "fas fa-house-signal", image: "images/images5.jpg", tag: "Smart" },
     { name: "Solar Power Systems", short: "Solar Power", desc: "Renewable energy solutions including solar panels, inverters, and energy management.", icon: "fas fa-solar-panel", image: "images/images6.jpg", tag: "Eco" },
-    { name: "Fire Alarms & Emergency Systems", short: "Fire Alarms", tagline: "Protecting What Matters Most, 24/7.", desc: "We specialize in the expert installation and management of fire alarm and emergency systems, backed by dedicated 24/7 emergency services. Whether you are outfitting a new building or need immediate support, our team delivers fast, reliable life-safety solutions you can count on day or night.", icon: "fas fa-fire-extinguisher", image: "images/fire-service.jpg", tag: "24/7" }
+    { name: "Fire Alarms & Emergency Systems", short: "Fire Alarms", tagline: "Protecting What Matters Most, 24/7.", desc: "We specialize in the expert installation and management of fire alarm and emergency systems, backed by dedicated 24/7 emergency services. Whether you are outfitting a new building or need immediate support, our team delivers fast, reliable life-safety solutions you can count on day or night.", icon: "fas fa-fire-extinguisher", image: "images/fire-service.jpg", tag: "24/7" },
+    { name: "Surveillance Room Setup", short: "Surveillance Rooms", tagline: "One room. Every camera. Total control.", desc: "We design and build complete security control rooms — video walls, recorders, operator workstations, cabling and backup power — so your team can monitor every camera and alarm from one place.", icon: "fas fa-display", image: "images/images1.jpg", tag: "Complete solution" }
+];
+/* Display order for service grids: Surveillance Room Setup sits next to CCTV.
+   (Indices in serviceData stay fixed because saved inquiry lists reference them.) */
+const serviceOrder = [0, 1, 8, 2, 3, 4, 5, 6, 7];
+
+/* Footer "Solutions" links → the service card they open on the Services page. */
+const footerSolutions = [
+    { label: "Controlled Parking", service: 0 },
+    { label: "Security Control", service: 1 },
+    { label: "Access Control", service: 2 },
+    { label: "ICT Networking", service: 4 },
+    { label: "Automation", service: 5 },
+    { label: "Smart Lighting", service: 5 }
 ];
 
 const industryData = [
     {
-        slug: "government", name: "Government & Embassies", icon: "fas fa-landmark", image: "images/ind-government.jpg",
-        short: "High-security vehicle barriers and controlled entry for sensitive sites.",
-        tagline: "Layered, uncompromising protection for sensitive sites.",
-        intro: "Government offices, embassies and diplomatic residences demand the highest level of physical security. We design layered protection — from anti-ram vehicle barriers at the perimeter to screened, audited entry at every door — so your facility stays secure without slowing down legitimate staff and visitors.",
+        slug: "corporate", aliases: ["government"], name: "Corporate", icon: "fas fa-landmark", image: "images/ind-government.jpg",
+        short: "High-security vehicle barriers and controlled entry for corporate headquarters and sensitive sites.",
+        tagline: "Layered, uncompromising protection for corporate sites.",
+        intro: "Corporate headquarters, banks, institutions and other high-profile sites demand the highest level of physical security. We design layered protection — from anti-ram vehicle barriers at the perimeter to screened, audited entry at every door — so your facility stays secure without slowing down legitimate staff and visitors.",
         tags: ["Hostile-vehicle mitigation", "Visitor screening", "24/7 control room"],
         challenges: [
             { icon: "fas fa-truck-ramp-box", title: "Hostile vehicle threats", problem: "Unprotected gates and frontages are vulnerable to forced vehicle entry.", fix: "Hydraulic bollards & road blockers" },
@@ -37,7 +75,7 @@ const industryData = [
             { icon: "fas fa-eye-slash", title: "Perimeter blind spots", problem: "Long walls and dark corners are hard to watch around the clock.", fix: "HD & night-vision CCTV with central monitoring" },
             { icon: "fas fa-plug-circle-xmark", title: "Power interruptions", problem: "Outages can leave gates, cameras and alarms offline.", fix: "Solar & battery backup for critical systems" }
         ],
-        solutions: [0, 1, 2, 3, 4, 6, 7],
+        solutions: [0, 1, 8, 2, 3, 4, 6, 7],
         scope: ["Site security assessment & system design", "Anti-ram hydraulic bollards and vehicle barriers", "Visitor screening area & full-height turnstiles", "Biometric and card-based access control with audit trails", "CCTV control room design and installation", "Dedicated, secure network for security systems", "Solar and backup power for critical equipment", "Staff training, maintenance and 24/7 support"],
         gallery: [
             { src: "images/ind-government.jpg", cap: "Secured vehicle entrance with hydraulic bollards" },
@@ -200,7 +238,7 @@ const industryData = [
             { icon: "fas fa-id-badge", title: "Staff-only areas", problem: "Operations rooms must be restricted.", fix: "Card & biometric access control" },
             { icon: "fas fa-tower-broadcast", title: "Connectivity", problem: "Cameras and systems need a reliable network.", fix: "Robust ICT networking" }
         ],
-        solutions: [1, 2, 0, 4, 6, 7],
+        solutions: [1, 8, 2, 0, 4, 6, 7],
         scope: ["Concourse and platform CCTV", "Passenger and staff turnstiles", "Vehicle barriers and bollards at depots", "Restricted access for operations rooms", "Terminal-wide networking", "Backup and solar power", "Central monitoring room", "Maintenance and 24/7 support"],
         gallery: [
             { src: "images/ind-transport.jpg", cap: "Terminal concourse with turnstiles" },
@@ -229,78 +267,164 @@ const portfolioData = [
     { title: "Solar Power System", place: null, cat: "Solar", desc: "Residential solar array", img: "images/images6.jpg" }
 ];
 
-/* Products — CCTV range first, the rest drawn from our services.
-   `service` links each product to its service in serviceData. */
-const productCategories = ["CCTV & Surveillance", "Fire & Emergency", "Access Control", "Smart Locks", "Perimeter Security", "Networking", "Home Automation", "Solar Power"];
+/* Products — grouped into main categories. Each category has its own page
+   (#products-<slug>). `service` links each product to its service in serviceData. */
+const productCategories = [
+    { slug: "camera", name: "Camera", icon: "fas fa-video", img: "images/prod-cctv-dome.jpg",
+      intro: "HD dome, outdoor bullet and PTZ cameras for every corner of your site — supplied, installed and configured for remote viewing by our engineers." },
+    { slug: "fire-emergency", name: "Fire & Emergency", icon: "fas fa-fire-extinguisher", img: "images/prod-fire-panel.jpg",
+      intro: "Fire alarm panels, detectors, call points, sounders and emergency lighting — installed to protect lives and property." },
+    { slug: "access-control", name: "Access Control", icon: "fas fa-door-open", img: "images/prod-access-reader.jpg",
+      intro: "Biometric and card readers and smart door locks that control who goes where, with a log of every entry." },
+    { slug: "turnstiles", name: "Turnstiles", icon: "fas fa-person-walking-arrow-right", img: "images/images2.jpg",
+      intro: "Full-height turnstiles that let one authorised person through at a time — for factories, estates, schools and terminals." },
+    { slug: "perimeter-security", name: "Perimeter Security", icon: "fas fa-road-barrier", img: "images/images.jpg",
+      intro: "Hydraulic bollards and boom barriers for controlled parking and vehicle access." },
+    { slug: "networking", name: "Networking", icon: "fas fa-network-wired", img: "images/products/network-1.jpg",
+      intro: "Structured cabling, network cabinets and recorders that keep your systems connected." },
+    { slug: "home-automation", name: "Home Automation", icon: "fas fa-house-signal", img: "images/images5.jpg",
+      intro: "Smart lighting and automation you control from your phone or a wall panel." },
+    { slug: "solar-power", name: "Solar Power", icon: "fas fa-solar-panel", img: "images/images6.jpg",
+      intro: "Solar panels, inverters and battery backup that keep you running through outages." }
+];
+const productCat = name => productCategories.find(c => c.name === name);
+/* Products. Cards show `desc` only; the product page (#product-<id>) shows everything:
+   `overview`, `features`, `specs`, `idealFor` and the `gallery` (first image = card image). */
+const G = 'images/products/';
 const productData = [
-    { id: "cctv-dome", cat: "CCTV & Surveillance", service: 1, name: "HD Dome Camera", img: "images/prod-cctv-dome.jpg", badge: "Popular",
-      desc: "Discreet ceiling or wall-mounted camera for receptions, offices, shops and corridors.",
-      features: ["High-definition video", "Infrared night vision", "Indoor & outdoor models"] },
-    { id: "cctv-bullet", cat: "CCTV & Surveillance", service: 1, name: "Outdoor Bullet Camera", img: "images/gov-perimeter.jpg", badge: null,
-      desc: "Weatherproof camera for gates, perimeters, parking and building exteriors.",
-      features: ["Long-range night vision", "Weather-resistant housing", "Visible deterrent"] },
-    { id: "cctv-ptz", cat: "CCTV & Surveillance", service: 1, name: "PTZ Camera", img: "images/ind-industrial.jpg", badge: null,
-      desc: "Pan, tilt and zoom camera that covers large yards, car parks and compounds.",
-      features: ["Remote pan, tilt & zoom", "Wide-area coverage", "Ideal for control rooms"] },
-    { id: "cctv-nvr", cat: "CCTV & Surveillance", service: 1, name: "NVR / DVR Recorder", img: "images/images4.jpg", badge: null,
-      desc: "Records and stores footage from all your cameras, with playback on your phone.",
-      features: ["Continuous recording", "Remote viewing on mobile", "Expandable storage"] },
-    { id: "cctv-room", cat: "CCTV & Surveillance", service: 1, name: "Surveillance Room Setup", img: "images/images1.jpg", badge: "Complete solution",
-      desc: "Full monitoring room with screens, recorders and workstations for your security team.",
-      features: ["Multi-screen video wall", "Central monitoring", "Design to installation"] },
+    { id: "cctv-dome", cat: "Camera", service: 1, name: "HD Dome Camera", img: "images/prod-cctv-dome.jpg", badge: "Popular",
+      desc: "Discreet ceiling or wall-mounted camera for indoor spaces.",
+      overview: "Our HD dome cameras give clear, high-definition coverage of receptions, offices, shops, corridors and hallways while staying discreet. The dome housing hides which way the lens is pointing and resists tampering, and built-in infrared lets the camera see in complete darkness. We position every camera for the best coverage, connect it to your recorder and set up secure viewing on your phone.",
+      features: ["High-definition video", "Infrared night vision", "Indoor & outdoor models"],
+      specs: ["Full HD to 4K resolution options", "Infrared night vision up to 30 m", "Vandal-resistant dome housing", "Wide-angle or varifocal lens", "Power over Ethernet (PoE) — one cable for power & data", "Works with NVR/DVR recorders and mobile apps"],
+      idealFor: ["Receptions & lobbies", "Offices & corridors", "Shops & supermarkets", "Hospitals & schools"],
+      gallery: ["images/prod-cctv-dome.jpg", G + "cctv-dome-2.jpg", "images/ind-health.jpg", "images/gov-screening.jpg"] },
+    { id: "cctv-bullet", cat: "Camera", service: 1, name: "Outdoor Bullet Camera", img: "images/prod-cctv-bullet.jpg", badge: null,
+      desc: "Weatherproof camera for gates, perimeters and parking.",
+      overview: "Bullet cameras are built for the outdoors. Their long, weatherproof housing protects the lens from rain, dust and sun, and their visible shape is itself a deterrent to intruders. With long-range infrared they watch gates, fences, driveways and car parks day and night. We mount them at the right height and angle to capture faces and number plates clearly.",
+      features: ["Long-range night vision", "Weather-resistant housing", "Visible deterrent"],
+      specs: ["Full HD to 4K resolution options", "Infrared night vision up to 50 m", "IP66/IP67 weatherproof housing", "Fixed or motorised varifocal lens", "Motion detection & alerts to your phone", "PoE or standard power options"],
+      idealFor: ["Gates & entrances", "Perimeter walls & fences", "Car parks & driveways", "Building exteriors"],
+      gallery: ["images/prod-cctv-bullet.jpg", G + "cctv-bullet-2.jpg", G + "cctv-bullet-3.jpg", "images/gov-perimeter.jpg"] },
+    { id: "cctv-ptz", cat: "Camera", service: 1, name: "PTZ Camera", img: "images/prod-cctv-ptz.jpg", badge: null,
+      desc: "Pan, tilt and zoom camera for large open areas.",
+      overview: "A PTZ (pan-tilt-zoom) camera can turn 360°, tilt up and down and zoom in on distant detail — so one camera can cover an area that would otherwise need several. Operators can control it live from a control room or phone, or set it to patrol automatically between preset positions. Solar and 4G models are available for sites without power or internet.",
+      features: ["Remote pan, tilt & zoom", "Wide-area coverage", "Ideal for control rooms"],
+      specs: ["360° continuous pan and tilt", "Optical zoom for distant detail", "Preset positions & automatic patrol tours", "Long-range infrared night vision", "Weatherproof outdoor housing", "Solar & 4G models for remote sites"],
+      idealFor: ["Large yards & compounds", "Car parks", "Industrial sites & farms", "Control-room monitoring"],
+      gallery: ["images/prod-cctv-ptz.jpg", G + "cctv-ptz-2.jpg", "images/ind-industrial.jpg"] },
 
-    { id: "fire-panel", cat: "Fire & Emergency", service: 7, name: "Fire Alarm Control Panel", img: "images/fire-service.jpg", badge: "New",
-      desc: "The heart of your fire alarm system — monitors every detector and triggers alarms instantly.",
-      features: ["Zone & device status display", "Connects detectors & sounders", "Battery backup"] },
-    { id: "fire-detectors", cat: "Fire & Emergency", service: 7, name: "Smoke & Heat Detectors", img: "images/fire-service.jpg", badge: null,
-      desc: "Early warning detectors for offices, homes, kitchens, warehouses and plant rooms.",
-      features: ["Smoke and heat detection", "Ceiling-mounted", "Linked to the alarm panel"] },
-    { id: "fire-callpoints", cat: "Fire & Emergency", service: 7, name: "Call Points & Sounders", img: "images/fire-service.jpg", badge: null,
-      desc: "Manual break-glass call points with loud sounders and strobes to alert everyone fast.",
-      features: ["Manual alarm activation", "Audible & visual alerts", "Placed on escape routes"] },
-    { id: "fire-emergency-light", cat: "Fire & Emergency", service: 7, name: "Emergency Lighting & Exit Signs", img: "images/fire-service.jpg", badge: null,
-      desc: "Lights the way out when power fails, guiding people safely to exits.",
-      features: ["Automatic on power failure", "Illuminated exit signs", "Escape-route coverage"] },
+    { id: "fire-panel", cat: "Fire & Emergency", service: 7, name: "Fire Alarm Control Panel", img: "images/prod-fire-panel.jpg", badge: "New",
+      desc: "The heart of your fire alarm system.",
+      overview: "The fire alarm control panel monitors every detector, call point and sounder in your building. The moment a device is triggered it sounds the alarm, shows exactly which zone or device raised it, and can signal other systems such as door releases. We supply conventional panels for smaller sites and addressable panels that pinpoint the exact device in larger buildings.",
+      features: ["Zone & device status display", "Connects detectors & sounders", "Battery backup"],
+      specs: ["Conventional and addressable models", "Clear zone/device fault and fire indication", "Standby battery backup", "Outputs for sounders, strobes & door releases", "Event log for inspections", "Installed and commissioned by our engineers"],
+      idealFor: ["Offices & commercial buildings", "Schools & hospitals", "Hotels & apartments", "Warehouses & factories"],
+      gallery: ["images/prod-fire-panel.jpg", G + "fire-panel-2.jpg", G + "fire-panel-3.jpg"] },
+    { id: "fire-detectors", cat: "Fire & Emergency", service: 7, name: "Smoke & Heat Detectors", img: "images/prod-fire-detector.jpg", badge: null,
+      desc: "Early-warning detectors for every room.",
+      overview: "Smoke detectors give the earliest warning in offices, bedrooms and corridors, while heat detectors suit kitchens, plant rooms and dusty areas where smoke detectors would cause false alarms. Every detector is linked to the alarm panel so a fire in one room alerts the whole building.",
+      features: ["Smoke and heat detection", "Ceiling-mounted", "Linked to the alarm panel"],
+      specs: ["Optical smoke detectors", "Fixed-temperature & rate-of-rise heat detectors", "Multi-sensor options", "LED status indicator", "Conventional or addressable", "Regular testing & maintenance available"],
+      idealFor: ["Offices & bedrooms", "Kitchens & canteens", "Plant & server rooms", "Warehouses"],
+      gallery: ["images/prod-fire-detector.jpg", G + "fire-detectors-2.jpg", G + "fire-detectors-3.jpg"] },
+    { id: "fire-callpoints", cat: "Fire & Emergency", service: 7, name: "Call Points & Sounders", img: "images/prod-fire-callpoint.jpg", badge: null,
+      desc: "Manual call points with loud sounders and strobes.",
+      overview: "Manual call points let anyone raise the alarm instantly by pressing the break-glass element. Sounders and strobes then alert everyone in the building — with loud tones for most areas and flashing beacons for noisy spaces and people with hearing impairments. We place them on escape routes and at exits as fire safety guidance requires.",
+      features: ["Manual alarm activation", "Audible & visual alerts", "Placed on escape routes"],
+      specs: ["Resettable break-glass call points", "Wall and ceiling sounders", "Combined sounder-strobe beacons", "Indoor and weatherproof versions", "Linked to the fire alarm panel", "Positioned at exits & on escape routes"],
+      idealFor: ["Exits & stairwells", "Corridors & escape routes", "Noisy plant areas", "Public buildings"],
+      gallery: ["images/prod-fire-callpoint.jpg", G + "fire-callpoints-2.jpg", G + "fire-callpoints-3.jpg", G + "fire-callpoints-4.jpg"] },
+    { id: "fire-emergency-light", cat: "Fire & Emergency", service: 7, name: "Emergency Lighting & Exit Signs", img: "images/prod-fire-emergency-light.jpg", badge: null,
+      desc: "Lights the way out when the power fails.",
+      overview: "When mains power fails, emergency lights switch on automatically and illuminated exit signs show the way out, so people can leave safely even in smoke or darkness. Batteries keep them running for hours. We plan coverage of every escape route, stairwell and exit.",
+      features: ["Automatic on power failure", "Illuminated exit signs", "Escape-route coverage"],
+      specs: ["Maintained and non-maintained fittings", "Running-man illuminated exit signs", "Twin-spot emergency lights", "Battery backup for hours of operation", "Self-test options", "Installation to escape-route plans"],
+      idealFor: ["Corridors & stairwells", "Exits & fire doors", "Basements & car parks", "Halls & auditoriums"],
+      gallery: ["images/prod-fire-emergency-light.jpg", G + "fire-emergency-light-2.jpg", G + "fire-emergency-light-3.jpg"] },
 
-    { id: "turnstile", cat: "Access Control", service: 2, name: "Full-Height Turnstile", img: "images/images2.jpg", badge: null,
-      desc: "Robust one-person-at-a-time entry for factories, estates, schools and terminals.",
-      features: ["Anti-tailgating", "Card, PIN or biometric", "Heavy-duty steel"] },
-    { id: "access-reader", cat: "Access Control", service: 2, name: "Biometric & Card Reader", img: "images/gov-screening.jpg", badge: null,
-      desc: "Controls who opens which door, with a full log of every entry.",
-      features: ["Fingerprint, card & PIN", "Entry logs & reports", "Works with turnstiles & doors"] },
+    { id: "access-reader", cat: "Access Control", service: 2, name: "Biometric & Card Reader", img: "images/prod-access-reader.jpg", badge: null,
+      desc: "Controls who opens which door, with an entry log.",
+      overview: "Biometric and card readers decide who can open each door, gate or turnstile — by fingerprint, access card, PIN or a combination. Every entry is logged, so managers can see who went where and when, and access for a lost card or a former employee can be removed in seconds.",
+      features: ["Fingerprint, card & PIN", "Entry logs & reports", "Works with turnstiles & doors"],
+      specs: ["Fingerprint, RFID card and PIN options", "Thousands of users per reader", "Entry logs & attendance reports", "Time-based access rules", "Works with magnetic locks, gates & turnstiles", "Indoor and weatherproof models"],
+      idealFor: ["Office & server-room doors", "Staff entrances", "Pharmacies & labs", "Estate & school gates"],
+      gallery: ["images/prod-access-reader.jpg", G + "access-reader-2.jpg", G + "access-reader-3.jpg"] },
+    { id: "smart-lock", cat: "Access Control", service: 3, name: "Smart Door Lock", img: "images/images3.jpg", badge: "New",
+      desc: "Keyless entry for homes, offices and hotel rooms.",
+      overview: "Smart door locks replace keys with a PIN, card, fingerprint or your phone — no more lost or copied keys. Give family, staff or guests their own codes, remove them any time, and see a history of who unlocked the door. The lock relocks itself automatically.",
+      features: ["PIN, card or phone access", "Auto-locking", "Access history"],
+      specs: ["PIN, card, fingerprint & app unlocking", "Temporary codes for guests & workers", "Auto-lock and tamper alarm", "Access history on your phone", "Mechanical key override", "Battery powered with low-battery warning"],
+      idealFor: ["Homes & apartments", "Offices & meeting rooms", "Hotels & short-stay rentals", "Stores & cabinets"],
+      gallery: ["images/images3.jpg", G + "smart-lock-2.jpg", G + "smart-lock-4.jpg"] },
 
-    { id: "smart-lock", cat: "Smart Locks", service: 3, name: "Smart Door Lock", img: "images/images3.jpg", badge: "New",
-      desc: "Keyless entry for homes, offices and hotel rooms — no more lost or copied keys.",
-      features: ["PIN, card or phone access", "Auto-locking", "Access history"] },
+    { id: "turnstile", cat: "Turnstiles", service: 2, name: "Full-Height Turnstile", img: "images/images2.jpg", badge: null,
+      desc: "One-person-at-a-time entry for high-security sites.",
+      overview: "Full-height turnstiles allow exactly one authorised person through at a time and are almost impossible to climb over or tailgate through. Linked to card, PIN, fingerprint or face readers, they control staff and visitor entry around the clock without a guard at every gate. Every passage is logged, and the turnstile unlocks automatically for emergency evacuation.",
+      features: ["Anti-tailgating", "Card, PIN or biometric", "Heavy-duty steel"],
+      specs: ["Single or double-lane models", "Galvanised or stainless steel construction", "Card, PIN, fingerprint & face reader integration", "Entry & exit logging", "Fail-safe unlocking for emergency evacuation", "Indoor and outdoor installation"],
+      idealFor: ["Factories & warehouses", "Estates & compounds", "Schools & universities", "Stadiums & transport terminals"],
+      gallery: ["images/images2.jpg", "images/school-gate.jpg", "images/gov-screening.jpg"] },
 
     { id: "bollard", cat: "Perimeter Security", service: 0, name: "Hydraulic Road Bollard", img: "images/images.jpg", badge: "Popular",
-      desc: "Retractable bollards that stop unauthorised vehicles at entrances and frontages.",
-      features: ["Hydraulic rise & retract", "Vehicle access control", "Manual override options"] },
-    { id: "boom-barrier", cat: "Perimeter Security", service: 0, name: "Automatic Boom Barrier", img: "images/ind-industrial.jpg", badge: null,
-      desc: "Fast vehicle control for estates, car parks, depots and industrial gates.",
-      features: ["Remote, card or button control", "Pairs with gate cameras", "Backup power ready"] },
+      desc: "Retractable bollards that stop unauthorised vehicles.",
+      overview: "Hydraulic bollards rise from the ground to stop unauthorised vehicles and retract to let approved traffic through. They protect entrances, frontages and pedestrian areas from vehicle attacks and are controlled by remote, card reader, number-plate recognition or a guard's push button.",
+      features: ["Hydraulic rise & retract", "Vehicle access control", "Manual override options"],
+      specs: ["Hydraulic automatic operation", "High-impact-resistant steel", "LED warning lights", "Remote, card or ANPR control", "Manual override & backup power options", "Fixed bollards available to complete the line"],
+      idealFor: ["Embassies & corporate HQs", "Hotel & mall driveways", "Controlled parking", "Pedestrian zones"],
+      gallery: ["images/images.jpg", "images/ind-government.jpg", "images/ind-hospitality.jpg"] },
+    { id: "boom-barrier", cat: "Perimeter Security", service: 0, name: "Automatic Boom Barrier", img: G + "boom-barrier-1.jpg", badge: null,
+      desc: "Fast vehicle control for gates and car parks.",
+      overview: "Automatic boom barriers control vehicles at estate gates, car parks, depots and industrial sites. They open in seconds by remote, card, ticket or number-plate recognition and close behind each vehicle, with safety sensors to stop the arm coming down on a car.",
+      features: ["Remote, card or button control", "Pairs with gate cameras", "Backup power ready"],
+      specs: ["Fast-opening motorised arm", "Safety loop & photocell sensors", "Remote, card, ticket or ANPR control", "LED arm lights", "Manual release for power cuts", "Battery or solar backup options"],
+      idealFor: ["Estate & compound gates", "Car parks", "Depots & warehouses", "Toll & checkpoints"],
+      gallery: [G + "boom-barrier-1.jpg", G + "boom-barrier-2.jpg"] },
 
-    { id: "network", cat: "Networking", service: 4, name: "Network Cabinets & Cabling", img: "images/images4.jpg", badge: null,
-      desc: "Structured cabling, network cabinets, switches and Wi-Fi for reliable connectivity.",
-      features: ["Structured cabling", "Switches & Wi-Fi", "Server room setup"] },
+    { id: "network", cat: "Networking", service: 4, name: "Network Cabinets & Cabling", img: G + "network-1.jpg", badge: null,
+      desc: "Structured cabling, cabinets, switches and Wi-Fi.",
+      overview: "A reliable network starts with tidy, well-designed cabling. We install structured Cat6 and fibre cabling, wall-mounted and floor-standing network cabinets, patch panels, switches and Wi-Fi, all labelled and tested — the backbone your computers, cameras and access control depend on.",
+      features: ["Structured cabling", "Switches & Wi-Fi", "Server room setup"],
+      specs: ["Cat6/Cat6A and fibre cabling", "Wall-mount and floor-standing cabinets", "Patch panels & cable management", "Managed & PoE switches", "Office-wide Wi-Fi", "Labelling, testing & documentation"],
+      idealFor: ["Offices & server rooms", "Schools & hospitals", "CCTV & access control networks", "Warehouses"],
+      gallery: [G + "network-1.jpg", G + "network-2.jpg", G + "network-3.jpg"] },
+    { id: "cctv-nvr", cat: "Networking", service: 1, name: "NVR / DVR Recorder", img: G + "cctv-nvr-1.jpg", badge: null,
+      desc: "Records footage from all your cameras.",
+      overview: "The recorder is where all your CCTV footage is stored. Network video recorders (NVRs) work with IP cameras and DVRs with analogue cameras. Both record around the clock or on motion, let you search and play back footage quickly, and stream live and recorded video to your phone.",
+      features: ["Continuous recording", "Remote viewing on mobile", "Expandable storage"],
+      specs: ["4 to 64+ camera channels", "Built-in PoE ports on NVR models", "Continuous, scheduled or motion recording", "Expandable hard-drive storage", "Smart search & quick playback", "Live and recorded viewing on mobile"],
+      idealFor: ["Homes & small businesses", "Offices & shops", "Estates & schools", "Control rooms"],
+      gallery: [G + "cctv-nvr-1.jpg", G + "cctv-nvr-2.jpg"] },
 
     { id: "smart-home", cat: "Home Automation", service: 5, name: "Smart Lighting & Home Automation", img: "images/images5.jpg", badge: "Smart",
-      desc: "Control lighting, climate and security from your phone or a wall panel.",
-      features: ["App & voice control", "Scheduled scenes", "Energy savings"] },
+      desc: "Control lights, climate and security from your phone.",
+      overview: "Control your lighting, climate, curtains and security from your phone, a wall panel or your voice. Set scenes for mornings, evenings and holidays, switch off forgotten lights remotely and let the house look lived-in while you are away — saving energy and adding security.",
+      features: ["App & voice control", "Scheduled scenes", "Energy savings"],
+      specs: ["Smart switches, dimmers & bulbs", "Scenes & schedules", "App and voice-assistant control", "Smart thermostats & sensors", "Integration with CCTV & alarms", "Wireless retrofits for existing homes"],
+      idealFor: ["Homes & apartments", "Hotels & guest rooms", "Offices & meeting rooms", "Common areas"],
+      gallery: ["images/images5.jpg", G + "smart-home-2.jpg", G + "smart-home-3.jpg", G + "smart-home-4.jpg"] },
 
     { id: "solar-panels", cat: "Solar Power", service: 6, name: "Solar Panels", img: "images/images6.jpg", badge: "Eco",
-      desc: "Rooftop and ground-mounted solar arrays that cut your electricity bills.",
-      features: ["Residential & commercial", "Professional mounting", "Lower power bills"] },
+      desc: "Solar arrays that cut your electricity bills.",
+      overview: "Solar panels turn sunlight into electricity for your home or business. We design rooftop and ground-mounted systems sized to your energy use, install them on secure mounting and connect them to inverters and batteries — cutting power bills and keeping you running during outages.",
+      features: ["Residential & commercial", "Professional mounting", "Lower power bills"],
+      specs: ["High-efficiency monocrystalline panels", "Rooftop & ground-mount structures", "System sizing from your energy bills", "On-grid, off-grid & hybrid systems", "Performance monitoring", "Cleaning & maintenance plans"],
+      idealFor: ["Homes", "Offices & commercial buildings", "Schools & hospitals", "Farms & remote sites"],
+      gallery: ["images/images6.jpg", "images/solar-install.jpg"] },
     { id: "solar-inverter", cat: "Solar Power", service: 6, name: "Inverters & Battery Backup", img: "images/solar-install.jpg", badge: null,
-      desc: "Keeps your security systems, lights and essentials running through outages.",
-      features: ["Automatic changeover", "Battery storage", "Powers security systems"] }
+      desc: "Keeps your essentials running through outages.",
+      overview: "Inverters and batteries store power from your solar panels or the grid and switch over automatically when the mains fails — so your security systems, lights, internet and essentials keep running. We size the system to the loads you need to keep on and for how long.",
+      features: ["Automatic changeover", "Battery storage", "Powers security systems"],
+      specs: ["Hybrid and off-grid inverters", "Lithium & deep-cycle battery banks", "Solar charge controllers", "Automatic changeover on outage", "Remote monitoring", "Backup for CCTV, gates & alarms"],
+      idealFor: ["Homes & offices", "Security systems & gates", "Server rooms", "Clinics & schools"],
+      gallery: ["images/solar-install.jpg", G + "solar-inverter-2.jpg"] }
 ];
 
 const generalFaqs = [
     { q: "How do I get a quote?", a: "Add the services you're interested in to your inquiry list and send it on WhatsApp, fill in our contact form, or call us. We'll arrange a site survey and send you a detailed quotation." },
     { q: "Do you offer maintenance and support after installation?", a: "Yes. We provide ongoing maintenance and 24/7 emergency support to keep your systems running." },
     { q: "Can I view my CCTV cameras on my phone?", a: "Yes. The CCTV systems we install support secure remote viewing, so you can check your property from anywhere." },
-    { q: "Do you work outside Nairobi?", a: "We're based in Westlands, Nairobi, and serve clients across Nairobi and beyond. Contact us to discuss your location." },
+    { q: "Do you work outside Nairobi?", a: "Yes. We're based in Westlands, Nairobi, and serve clients across Kenya and Africa. Contact us to discuss your location." },
     { q: "Can you integrate different systems together?", a: "Yes. CCTV, access control, alarms, automation and solar backup can be designed to work together as one system." }
 ];
 
@@ -344,6 +468,7 @@ function updateCartUI() {
         return;
     }
     $('#cartFooter').style.display = 'block';
+    $('#inquiryError').innerHTML = '';
     $('#cartItems').innerHTML = cart.map((item, index) => `
         <div class="cart-item">
             <div>
@@ -398,10 +523,47 @@ function addProduct(id, btn) {
 function saveCart() { localStorage.setItem('cretechCart', JSON.stringify(cart)); }
 function loadCart() { try { cart = JSON.parse(localStorage.getItem('cretechCart')) || []; } catch (e) { cart = []; } updateCartUI(); }
 function clearCart() { cart = []; updateCartUI(); saveCart(); showToast('Inquiry list cleared'); }
-function checkout() {
+const cartItemsText = () => cart.map(item => `• ${item.name} x${item.quantity}`).join('\n');
+// "Send Inquiry": validates the contact fields and emails the list to the inbox.
+async function checkout(e) {
+    e?.preventDefault();
     if (cart.length === 0) { showToast('Your inquiry list is empty', 'error'); return; }
-    const items = cart.map(item => `• ${item.name} x${item.quantity}`).join('\n');
-    window.open(waLink(`Hello Cretech Systems! I'd like to inquire about:\n\n${items}\n\nPlease contact me for installation details and pricing.`), '_blank');
+    if (!FORM_ENDPOINT) { waInquiry(); return; }
+    const f = $('#inquiryForm');
+    const d = { name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), note: f.note.value.trim() };
+    const bad = [
+        d.name.length < 2 && f.name,
+        d.phone.replace(/\D/g, '').length < 7 && f.phone,
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) && f.email
+    ].filter(Boolean);
+    $$('input', f).forEach(i => i.classList.toggle('invalid', bad.includes(i)));
+    if (bad.length) { bad[0].focus(); showToast('Please enter your name, phone and email', 'error'); return; }
+
+    // Confirm straight away and send in the background (the email service can take a few seconds).
+    const fields = {
+        _subject: `New inquiry list from ${d.name}`,
+        name: d.name, email: d.email, phone: d.phone,
+        items: cartItemsText(), notes: d.note || 'None',
+        total_items: String(cart.reduce((n, i) => n + i.quantity, 0))
+    };
+    const saved = cart.map(i => ({ ...i }));
+    cart = []; saveCart(); updateCartUI(); f.reset();
+    $('#cartItems').innerHTML = `<div class="cart-empty cart-sent"><i class="fas fa-circle-check"></i><strong>Inquiry sent!</strong><br><span style="font-size:.9rem;">Thanks ${escapeHtml(d.name)}. Our team will contact you on ${escapeHtml(d.phone)} or by email shortly.</span></div>`;
+    showToast('Inquiry sent. We\'ll be in touch shortly');
+
+    const r = await sendEmail(fields);
+    if (r.ok) return;
+    // Not delivered: put the list and details back so nothing is lost.
+    cart = saved.concat(cart.filter(i => !saved.some(s => s.id === i.id))); saveCart(); updateCartUI();
+    f.name.value = d.name; f.phone.value = d.phone; f.email.value = d.email; f.note.value = d.note;
+    $('#inquiryError').innerHTML = '<i class="fas fa-circle-exclamation"></i> Sorry, your inquiry didn\'t go through. Please press Send Inquiry again, or send it on WhatsApp below.';
+    toggleCart(true);
+    showToast('Your inquiry was not sent. Please try again', 'error');
+}
+// Optional: send the same list through WhatsApp instead.
+function waInquiry() {
+    if (cart.length === 0) { showToast('Your inquiry list is empty', 'error'); return; }
+    window.open(waLink(`Hello Cretech Systems! I'd like to inquire about:\n\n${cartItemsText()}\n\nPlease contact me for installation details and pricing.`), '_blank');
     showToast('Opening WhatsApp with your inquiry…');
 }
 function toggleCart(force) {
@@ -439,7 +601,6 @@ function validateForm(form) {
     const rules = {
         name: v => v.length >= 2 || 'Please enter your name.',
         email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || 'Please enter a valid email address.',
-        message: v => v.length >= 5 || 'Please tell us a little about your needs.'
     };
     Object.entries(rules).forEach(([field, test]) => {
         const input = form[field], wrap = input.closest('.field'), res = test(input.value.trim());
@@ -450,7 +611,7 @@ function validateForm(form) {
     return ok;
 }
 function buildMessage(d) {
-    return `Hello Cretech Systems,\n\nName: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone || 'Not provided'}\nService: ${d.service || 'Not specified'}\n\n${d.message}`;
+    return `Hello Cretech Systems,\n\nName: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone || 'Not provided'}\nService: ${d.service || 'Not specified'}\n\n${d.message || ''}`;
 }
 function showFormSuccess(d, via) {
     const box = $('#contactFormBox');
@@ -477,25 +638,36 @@ async function handleContactSubmit(e) {
         service: form.service.value, message: form.message.value.trim()
     };
 
-    // No Formspree form configured: send through WhatsApp (opened right away so browsers don't block it).
-    if (!FORMSPREE_ENDPOINT) {
+    // No email endpoint configured: send through WhatsApp (opened right away so browsers don't block it).
+    if (!FORM_ENDPOINT) {
         window.open(waLink(buildMessage(d)), '_blank');
         showFormSuccess(d, 'whatsapp');
         return;
     }
 
-    const btn = form.querySelector('button[type="submit"]');
-    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-    const fd = new FormData();
-    fd.append('name', d.name); fd.append('email', d.email);
-    fd.append('message', `Phone: ${d.phone || 'Not provided'}\nService: ${d.service || 'Not specified'}\n\nMessage: ${d.message}`);
-    fd.append('_subject', `Cretech Contact - ${d.name}`);
-    let ok = false;
-    try { ok = (await fetch(FORMSPREE_ENDPOINT, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })).ok; } catch (_) {}
-    if (ok) { showFormSuccess(d, 'email'); return; }
-    btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
-    $('#formFallback').innerHTML = `<div class="form-note" style="color:#C0392B;"><i class="fas fa-circle-exclamation" style="color:#C0392B;"></i> We couldn't send by email right now.</div>
-        <a class="btn btn-green btn-block" style="margin-top:10px;" href="${waLink(buildMessage(d))}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Send this message on WhatsApp instead</a>`;
+    sendQuote(d);
+}
+// Shows "Message sent!" at once and emails in the background; if delivery fails the
+// success card is replaced with a retry / WhatsApp card (only if it is still on screen).
+let quoteRetry = null;
+async function sendQuote(d) {
+    showFormSuccess(d, 'email');
+    const card = $('#contactFormBox .form-success');
+    const { ok } = await sendEmail({
+        _subject: `New quote request from ${d.name}`,
+        name: d.name, email: d.email, phone: d.phone || 'Not provided',
+        service: d.service || 'Not specified', message: d.message || 'Not provided'
+    });
+    if (ok || !card || !card.isConnected) { if (!ok) showToast('Your quote request was not sent. Please try again', 'error'); return; }
+    quoteRetry = d;
+    card.innerHTML = `
+        <div class="fs-icon" style="background:#C0392B;"><i class="fas fa-exclamation"></i></div>
+        <h3>Not sent yet</h3>
+        <p>Sorry ${escapeHtml(d.name)}, your request didn't go through. Please try again, or send it to us on WhatsApp.</p>
+        <div class="fs-actions">
+            <button class="btn btn-green" onclick="sendQuote(quoteRetry)"><i class="fas fa-rotate-right"></i> Try again</button>
+            <a class="btn btn-outline" href="${waLink(buildMessage(d))}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Send on WhatsApp</a>
+        </div>`;
 }
 
 /* ---------- REUSABLE BLOCKS ---------- */
@@ -508,10 +680,11 @@ const circuitSVG = `
         <circle cx="560" cy="550" r="4"/><circle cx="900" cy="210" r="4"/><circle cx="980" cy="590" r="4"/><circle cx="380" cy="180" r="4"/>
     </svg>`;
 
-function serviceCard(s, index, delay) {
-    const num = String(index + 1).padStart(2, '0');
+// index = position in serviceData (used by the inquiry list); pos = display position (card number).
+function serviceCard(s, index, delay, pos = index) {
+    const num = String(pos + 1).padStart(2, '0');
     return `
-    <article class="service-card reveal" data-delay="${delay}">
+    <article class="service-card reveal" id="service-${index}" data-delay="${delay}">
         <div class="service-image">
             ${s.tag ? `<span class="service-tag">${s.tag}</span>` : ''}
             <img src="${s.image}" alt="${escapeHtml(s.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'${s.icon} fallback-icon'}))">
@@ -527,37 +700,126 @@ function serviceCard(s, index, delay) {
     </article>`;
 }
 
-function productCard(p, delay) {
-    return `
-    <article class="product-card reveal" data-delay="${delay}" data-cat="${p.cat}" data-search="${escapeHtml((p.name + ' ' + p.cat + ' ' + p.desc + ' ' + p.features.join(' ')).toLowerCase())}">
-        <div class="product-img">
-            ${p.badge ? `<span class="service-tag">${p.badge}</span>` : ''}
-            <img src="${p.img}" alt="${escapeHtml(p.name)}" loading="lazy">
-        </div>
-        <div class="product-body">
-            <span class="product-cat"><i class="${serviceData[p.service].icon}"></i> ${p.cat}</span>
-            <h3>${p.name}</h3>
-            <p>${p.desc}</p>
-            <ul class="product-feats">${p.features.map(f => `<li><i class="fas fa-check"></i>${f}</li>`).join('')}</ul>
-            <div class="product-actions">
+function serviceGrid() {
+    return serviceOrder.map((si, pos) => serviceCard(serviceData[si], si, pos % 3 + 1, pos)).join('');
+}
+
+function productActions(p) {
+    return `<div class="product-actions">
                 <button class="btn btn-navy btn-sm" onclick="addProduct('${p.id}', this)"><i class="fas fa-plus"></i> Add to Inquiry</button>
                 <a class="btn btn-outline btn-sm" href="${waLink(`Hello Cretech Systems, I'd like a price for: ${p.name}`)}" target="_blank" rel="noopener" aria-label="Ask about ${escapeHtml(p.name)} on WhatsApp"><i class="fab fa-whatsapp"></i> Get price</a>
-            </div>
+            </div>`;
+}
+
+// Short card: image and name open the product page; the two action buttons stay on the card.
+function productCard(p, delay) {
+    const link = `data-page="product-${p.id}" href="#product-${p.id}"`;
+    return `
+    <article class="product-card reveal" data-delay="${delay}" data-cat="${p.cat}" data-search="${escapeHtml((p.name + ' ' + p.cat + ' ' + p.desc + ' ' + p.features.join(' ')).toLowerCase())}">
+        <a class="product-img" ${link} aria-label="View ${escapeHtml(p.name)} details">
+            ${p.badge ? `<span class="service-tag">${p.badge}</span>` : ''}
+            <img src="${p.img}" alt="${escapeHtml(p.name)}" loading="lazy">
+            ${p.gallery.length > 1 ? `<span class="product-photos"><i class="fas fa-images"></i> ${p.gallery.length}</span>` : ''}
+        </a>
+        <div class="product-body">
+            <a class="product-cat" data-page="products-${productCat(p.cat).slug}" href="#products-${productCat(p.cat).slug}"><i class="${productCat(p.cat).icon}"></i> ${p.cat}</a>
+            <h3><a ${link}>${p.name}</a></h3>
+            <p>${p.desc}</p>
+            <a class="product-more" ${link}>View details <i class="fas fa-arrow-right"></i></a>
+            ${productActions(p)}
         </div>
     </article>`;
 }
 
-function renderProducts() {
+function renderProductDetail(id) {
+    const p = productData.find(x => x.id === id);
+    const cat = productCat(p.cat);
+    const related = productData.filter(x => x.cat === p.cat && x.id !== p.id);
     return `
-    ${pageHero('Our <span style="color:var(--glow)">Products</span>', 'Quality security, fire safety, automation and energy equipment — supplied, installed and supported by our engineers.', ['Products'], { image: 'images/images1.jpg', tags: ['Professional installation', 'Prices on request', 'After-sales support'] })}
+    ${pageHero(p.name, p.desc, [['Products', 'products'], [cat.name, `products-${cat.slug}`], p.name], { image: cat.img })}
+    <section class="block bg-surface">
+        <div class="container pd-grid">
+            <div class="pd-gallery reveal">
+                <div class="pd-main" data-lb-group="pd-${p.id}" data-lb-index="0">
+                    ${p.badge ? `<span class="service-tag">${p.badge}</span>` : ''}
+                    <img id="pdMainImg" src="${p.gallery[0]}" alt="${escapeHtml(p.name)}">
+                    <span class="pd-zoom"><i class="fas fa-expand"></i></span>
+                </div>
+                ${p.gallery.length > 1 ? `<div class="pd-thumbs">${p.gallery.map((src, i) => `
+                    <button class="${i === 0 ? 'active' : ''}" data-pd-thumb="${i}" aria-label="Show photo ${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+                <div hidden>${p.gallery.map((src, i) => `<figure data-lb-group="pd-${p.id}-all" data-lb-index="${i}"><img src="${src}" alt="${escapeHtml(p.name)}: photo ${i + 1}"></figure>`).join('')}</div>
+            </div>
+            <div class="pd-info reveal" data-delay="2">
+                <a class="product-cat" data-page="products-${cat.slug}" href="#products-${cat.slug}"><i class="${cat.icon}"></i> ${cat.name}</a>
+                <h2>${p.name}</h2>
+                <p class="pd-overview">${p.overview}</p>
+                <ul class="product-feats pd-key">${p.features.map(f => `<li><i class="fas fa-check"></i>${f}</li>`).join('')}</ul>
+                ${productActions(p)}
+                <a class="pd-quote" data-page="contact" href="#contact"><i class="fas fa-file-signature"></i> Request a site survey &amp; quotation</a>
+            </div>
+        </div>
+        <div class="container pd-more">
+            <div class="pd-box reveal"><h3><i class="fas fa-list-check"></i> Features &amp; specifications</h3>
+                <ul class="pd-specs">${p.specs.map(x => `<li><i class="fas fa-circle-check"></i><span>${x}</span></li>`).join('')}</ul></div>
+            <div class="pd-box reveal" data-delay="2"><h3><i class="fas fa-building"></i> Ideal for</h3>
+                <ul class="pd-ideal">${p.idealFor.map(x => `<li>${x}</li>`).join('')}</ul>
+                <h3 style="margin-top:26px;"><i class="fas fa-screwdriver-wrench"></i> Included with installation</h3>
+                <ul class="pd-ideal pd-incl"><li>Site survey</li><li>Professional installation</li><li>Testing &amp; handover training</li><li>After-sales support</li></ul></div>
+        </div>
+    </section>
+    ${related.length ? `
+    <section class="block">
+        <div class="container">
+            <div class="section-head">
+                <span class="kicker reveal">More in ${cat.name}</span>
+                <h2 class="section-title reveal" data-delay="1">Related products</h2>
+            </div>
+            <div class="product-grid">${related.map((r, i) => productCard(r, i % 3 + 1)).join('')}</div>
+        </div>
+    </section>` : ''}
+    ${ctaBand()}`;
+}
+
+function initProductDetail() {
+    const main = $('#pdMainImg'); if (!main) return;
+    $$('[data-pd-thumb]').forEach(b => b.addEventListener('click', () => {
+        main.src = b.querySelector('img').src;
+        main.closest('.pd-main').dataset.lbIndex = b.dataset.pdThumb;
+        $$('[data-pd-thumb]').forEach(x => x.classList.toggle('active', x === b));
+    }));
+}
+
+function categoryTiles() {
+    return `<div class="cat-tiles reveal">${productCategories.map(c => {
+        const n = productData.filter(p => p.cat === c.name).length;
+        return `<a class="cat-tile" data-page="products-${c.slug}" href="#products-${c.slug}">
+            <span class="ct-img"><img src="${c.img}" alt="${escapeHtml(c.name)}" loading="lazy"></span>
+            <span class="ct-body"><strong>${c.name}</strong><small>${n} product${n === 1 ? '' : 's'}</small></span>
+            <i class="fas fa-arrow-right ct-go"></i>
+        </a>`; }).join('')}</div>`;
+}
+
+// catSlug is empty for the full catalogue, or a category slug for that category's own page.
+function renderProducts(catSlug) {
+    const cat = productCategories.find(c => c.slug === catSlug);
+    const items = cat ? productData.filter(p => p.cat === cat.name) : productData;
+    const hero = cat
+        ? pageHero(`${cat.name} <span style="color:var(--glow)">Products</span>`, cat.intro, [['Products', 'products'], cat.name], { image: cat.img, tags: ['Professional installation', 'Prices on request', 'After-sales support'] })
+        : pageHero('Our <span style="color:var(--glow)">Products</span>', 'Quality security, fire safety, automation and energy equipment — supplied, installed and supported by our engineers.', ['Products'], { image: 'images/images1.jpg', tags: ['Professional installation', 'Prices on request', 'After-sales support'] });
+    return `
+    ${hero}
     <section class="block bg-surface">
         <div class="container">
+            ${cat ? '' : `<div class="section-head" style="margin-bottom:28px;"><span class="kicker reveal">Browse by category</span></div>${categoryTiles()}`}
             <div class="product-toolbar reveal">
-                <div class="product-search"><i class="fas fa-magnifying-glass"></i><input id="productSearch" type="search" placeholder="Search products, e.g. camera, solar, smoke detector" aria-label="Search products"></div>
-                <div class="filters product-filters">${['All', ...productCategories].map((c, i) => `<button class="${i === 0 ? 'active' : ''}" data-pfilter="${c}">${c}</button>`).join('')}</div>
+                <div class="product-search"><i class="fas fa-magnifying-glass"></i><input id="productSearch" type="search" placeholder="${cat ? `Search ${escapeHtml(cat.name.toLowerCase())} products` : 'Search products, e.g. camera, solar, smoke detector'}" aria-label="Search products"></div>
+                <div class="filters product-filters">
+                    <a class="${cat ? '' : 'active'}" data-page="products" href="#products">All</a>
+                    ${productCategories.map(c => `<a class="${c === cat ? 'active' : ''}" data-page="products-${c.slug}" href="#products-${c.slug}">${c.name}</a>`).join('')}
+                </div>
             </div>
             <p class="product-count" id="productCount"></p>
-            <div class="product-grid">${productData.map((p, i) => productCard(p, i % 3 + 1)).join('')}</div>
+            <div class="product-grid" data-total="${items.length}">${items.map((p, i) => productCard(p, i % 3 + 1)).join('')}</div>
             <div class="product-empty" id="productEmpty"><i class="fas fa-box-open"></i><p>No products match your search.</p><a class="btn btn-green btn-sm" href="${waLink('Hello Cretech Systems, I am looking for a product that is not on your website.')}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Ask us on WhatsApp</a></div>
             <div class="service-cta reveal" style="margin-top:40px;">
                 <i class="fas fa-boxes-stacked sc-bg"></i>
@@ -576,21 +838,19 @@ function renderProducts() {
 
 function initProductFilters() {
     // Only the Products page has the search box; the home page teaser reuses the grid without it.
+    // Category filtering is done by the page itself (each category has its own page); this handles search.
     const grid = $('.product-grid'); if (!grid || !$('#productSearch')) return;
-    let cat = 'All';
+    const total = +grid.dataset.total;
     const apply = () => {
         const q = $('#productSearch').value.trim().toLowerCase();
         let shown = 0;
         $$('.product-card', grid).forEach(card => {
-            const ok = (cat === 'All' || card.dataset.cat === cat) && (!q || q.split(/\s+/).every(w => card.dataset.search.includes(w)));
+            const ok = !q || q.split(/\s+/).every(w => card.dataset.search.includes(w));
             card.classList.toggle('hide', !ok); if (ok) { shown++; card.classList.add('in'); }
         });
-        $('#productCount').textContent = `Showing ${shown} of ${productData.length} products`;
+        $('#productCount').textContent = `Showing ${shown} of ${total} product${total === 1 ? '' : 's'}`;
         $('#productEmpty').style.display = shown ? 'none' : 'block';
     };
-    $$('[data-pfilter]').forEach(b => b.addEventListener('click', () => {
-        cat = b.dataset.pfilter; $$('[data-pfilter]').forEach(x => x.classList.toggle('active', x === b)); apply();
-    }));
     $('#productSearch').addEventListener('input', apply);
     apply();
 }
@@ -696,7 +956,7 @@ function renderHome() {
             <div>
                 <span class="eyebrow reveal"><i class="fas fa-shield-halved"></i> Trusted Security Partner Since 2020</span>
                 <h1 class="reveal" data-delay="1">Technology built<br>for the <span class="hl">future.<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M2 10 C 50 2, 150 2, 198 8"/></svg></span></h1>
-                <p class="lead reveal" data-delay="2">Integrated security, automation, ICT and solar solutions that protect your people, property and business — designed, installed and supported by certified engineers in Nairobi.</p>
+                <p class="lead reveal" data-delay="2">Integrated security, automation, ICT and solar solutions that protect your people, property and business — designed, installed and supported by certified engineers.</p>
                 <div class="hero-ctas reveal" data-delay="3">
                     <a class="btn btn-green" data-page="contact" href="#contact"><i class="fas fa-file-signature"></i> Request a Quote</a>
                     <a class="btn btn-ghost" data-page="services" href="#services">Explore Services <i class="fas fa-arrow-right"></i></a>
@@ -763,7 +1023,7 @@ function renderHome() {
                 <h2 class="section-title reveal" data-delay="1">Our Core Services</h2>
                 <p class="section-subtitle reveal" data-delay="2">Professional security and automation solutions tailored to your site. Add the ones you need to your inquiry list and send them to us in one message.</p>
             </div>
-            <div class="grid">${serviceData.map((s, i) => serviceCard(s, i, i % 3 + 1)).join('')}${serviceCta()}</div>
+            <div class="grid">${serviceGrid()}${serviceCta()}</div>
         </div>
     </section>
 
@@ -771,11 +1031,14 @@ function renderHome() {
         <div class="container">
             <div class="section-head">
                 <span class="kicker reveal">Products</span>
-                <h2 class="section-title reveal" data-delay="1">Featured CCTV products</h2>
-                <p class="section-subtitle reveal" data-delay="2">Professional cameras and recorders, supplied and installed by our engineers.</p>
+                <h2 class="section-title reveal" data-delay="1">Featured cameras</h2>
+                <p class="section-subtitle reveal" data-delay="2">HD dome, outdoor bullet and PTZ cameras, supplied and installed by our engineers.</p>
             </div>
-            <div class="product-grid four">${productData.filter(p => p.cat === 'CCTV & Surveillance').slice(0, 4).map((p, i) => productCard(p, i + 1)).join('')}</div>
-            <div style="text-align:center;margin-top:40px;" class="reveal"><a class="btn btn-green" data-page="products" href="#products">View all ${productData.length} products <i class="fas fa-arrow-right"></i></a></div>
+            <div class="product-grid">${productData.filter(p => p.cat === 'Camera').map((p, i) => productCard(p, i + 1)).join('')}</div>
+            <div style="text-align:center;margin-top:40px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;" class="reveal">
+                <a class="btn btn-navy" data-page="products-camera" href="#products-camera">View cameras <i class="fas fa-video"></i></a>
+                <a class="btn btn-green" data-page="products" href="#products">View all ${productData.length} products <i class="fas fa-arrow-right"></i></a>
+            </div>
         </div>
     </section>
 
@@ -908,7 +1171,7 @@ function renderServices() {
     ${pageHero('Our <span style="color:var(--glow)">Expertise</span>', 'A comprehensive range of security, automation and energy solutions — designed and installed by certified engineers.', ['Services'], { image: 'images/images1.jpg' })}
     <section class="block bg-surface">
         <div class="container">
-            <div class="grid">${serviceData.map((s, i) => serviceCard(s, i, i % 3 + 1)).join('')}${serviceCta()}</div>
+            <div class="grid">${serviceGrid()}${serviceCta()}</div>
         </div>
     </section>
     ${ctaBand()}`;
@@ -1083,10 +1346,10 @@ function renderContact() {
                             <select id="cf-service" name="service"><option value="">Select a service</option>${serviceData.map(s => `<option>${s.name}</option>`).join('')}<option>Other / Not sure</option></select>
                         </div>
                     </div>
-                    <div class="field"><label for="cf-msg">Tell us about your needs *</label><textarea id="cf-msg" name="message" rows="5" placeholder="Site type, size, what you'd like to secure or automate..."></textarea><div class="err"></div></div>
+                    <div class="field"><label for="cf-msg">Tell us about your needs <span class="optional">(optional)</span></label><textarea id="cf-msg" name="message" rows="5" placeholder="Site type, size, what you'd like to secure or automate..."></textarea><div class="err"></div></div>
                     <button type="submit" class="btn btn-green btn-block"><i class="fas fa-paper-plane"></i> Send Message</button>
                     <div id="formFallback"></div>
-                    <p class="form-note"><i class="fas fa-lock"></i> ${FORMSPREE_ENDPOINT ? 'Your details are only used to respond to your inquiry.' : 'Your message will open in WhatsApp, ready to send to our team.'}</p>
+                    <p class="form-note"><i class="fas fa-lock"></i> ${FORM_ENDPOINT ? 'Your request is sent straight to our team by email. Your details are only used to respond to it.' : 'Your message will open in WhatsApp, ready to send to our team.'}</p>
                 </form>
             </div>
         </div>
@@ -1162,12 +1425,21 @@ function stepLb(d) { lbIndex = (lbIndex + d + lbItems.length) % lbItems.length; 
 function closeLightbox() { $('#lightbox').classList.remove('open'); document.body.style.overflow = ''; }
 
 /* ---------- ROUTING ---------- */
-const PAGES = { home: renderHome, about: renderAbout, services: renderServices, products: renderProducts, industries: renderIndustries, portfolio: renderPortfolio, contact: renderContact };
+const PAGES = { home: renderHome, about: renderAbout, services: renderServices, products: () => renderProducts(), industries: renderIndustries, portfolio: renderPortfolio, contact: renderContact };
 function resolvePage(page) {
     if (PAGES[page]) return { html: PAGES[page](), nav: page, title: page };
     if (page.startsWith('industry-')) {
-        const ind = industryData.find(i => i.slug === page.slice(9));
+        const slug = page.slice(9);
+        const ind = industryData.find(i => i.slug === slug || i.aliases?.includes(slug));
         if (ind) return { html: renderIndustryDetail(ind.slug), nav: 'industries', title: ind.name };
+    }
+    if (page.startsWith('products-')) {
+        const cat = productCategories.find(c => c.slug === page.slice(9));
+        if (cat) return { html: renderProducts(cat.slug), nav: 'products', title: `${cat.name} Products` };
+    }
+    if (page.startsWith('product-')) {
+        const p = productData.find(x => x.id === page.slice(8));
+        if (p) return { html: renderProductDetail(p.id), nav: 'products', title: p.name };
     }
     return { html: renderHome(), nav: 'home', title: 'home' };
 }
@@ -1182,13 +1454,19 @@ function renderPage(page) {
         : `${r.title.charAt(0).toUpperCase() + r.title.slice(1)} | Cretech Systems`;
     $('#mainContactForm')?.addEventListener('submit', handleContactSubmit);
     $$('#mainContactForm input, #mainContactForm textarea').forEach(i => i.addEventListener('input', () => i.closest('.field').classList.remove('invalid')));
-    initReveal(); initSlider(); initPortfolioFilters(); initProductFilters();
+    initReveal(); initSlider(); initPortfolioFilters(); initProductFilters(); initProductDetail();
 }
-function navigateTo(page) {
+// target: optional element id on the new page to scroll to (e.g. a service card from the footer).
+function navigateTo(page, target) {
     closeMenu();
     if (location.hash.slice(1) !== page) history.pushState({ page }, '', `#${page}`);
     renderPage(page);
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    const el = target && document.getElementById(target);
+    if (!el) { window.scrollTo({ top: 0, behavior: 'auto' }); return; }
+    el.classList.add('in');
+    const top = el.getBoundingClientRect().top + window.scrollY - ($('#siteHeader').offsetHeight + 24);
+    window.scrollTo({ top, behavior: 'instant' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
 }
 function handleHashChange() { renderPage(location.hash.slice(1) || 'home'); window.scrollTo({ top: 0, behavior: 'auto' }); }
 
@@ -1203,7 +1481,7 @@ function closeMenu() {
 document.addEventListener('click', e => {
     // Internal page links
     const pageLink = e.target.closest('[data-page]');
-    if (pageLink) { e.preventDefault(); navigateTo(pageLink.dataset.page); return; }
+    if (pageLink) { e.preventDefault(); navigateTo(pageLink.dataset.page, pageLink.dataset.target); return; }
 
     // Copy buttons in the call/email pop-up
     const copyBtn = e.target.closest('[data-copy]');
@@ -1223,7 +1501,11 @@ document.addEventListener('click', e => {
 
     // Lightbox
     const lbItem = e.target.closest('[data-lb-group]');
-    if (lbItem) { openLightbox(lbItem.dataset.lbGroup, lbItem.dataset.lbIndex); return; }
+    if (lbItem) {
+        // The product-page main photo opens the whole product gallery at the photo being shown.
+        const g = lbItem.classList.contains('pd-main') ? lbItem.dataset.lbGroup + '-all' : lbItem.dataset.lbGroup;
+        openLightbox(g, lbItem.dataset.lbIndex); return;
+    }
 });
 
 document.addEventListener('keydown', e => {
@@ -1239,7 +1521,7 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 window.addEventListener('DOMContentLoaded', () => {
-    $('#footerServices').innerHTML = serviceData.slice(0, 5).map(s => `<li><a data-page="services" href="#services">${s.short}</a></li>`).join('');
+    $('#footerServices').innerHTML = footerSolutions.map(f => `<li><a data-page="services" data-target="service-${f.service}" href="#services">${f.label}</a></li>`).join('');
     $('#footerIndustries').innerHTML = industryData.slice(0, 5).map(i => `<li><a data-page="industry-${i.slug}" href="#industry-${i.slug}">${i.name}</a></li>`).join('');
 
     $('#cartIcon').addEventListener('click', () => toggleCart());
@@ -1247,7 +1529,9 @@ window.addEventListener('DOMContentLoaded', () => {
     $('#cartClose').addEventListener('click', () => toggleCart(false));
     $('#cartOverlay').addEventListener('click', () => toggleCart(false));
     $('#clearCart').addEventListener('click', clearCart);
-    $('#checkoutBtn').addEventListener('click', checkout);
+    $('#inquiryForm').addEventListener('submit', checkout);
+    $('#waInquiryBtn').addEventListener('click', waInquiry);
+    $$('#inquiryForm input').forEach(i => i.addEventListener('input', () => i.classList.remove('invalid')));
 
     $('#menuToggle').addEventListener('click', () => {
         const open = $('#mainNav').classList.toggle('open');
@@ -1267,15 +1551,13 @@ window.addEventListener('DOMContentLoaded', () => {
     $('#newsletterBtn').addEventListener('click', async () => {
         const input = $('#newsletterEmail'), email = input.value.trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Please enter a valid email', 'error'); return; }
-        if (!FORMSPREE_ENDPOINT) {
+        if (!FORM_ENDPOINT) {
             window.open(waLink(`Hello Cretech Systems, please add me to your updates list: ${email}`), '_blank');
             showToast('WhatsApp opened — tap Send to subscribe'); input.value = ''; return;
         }
-        const fd = new FormData(); fd.append('email', email); fd.append('_subject', 'Newsletter signup'); fd.append('message', `Newsletter signup: ${email}`);
-        let ok = false;
-        try { ok = (await fetch(FORMSPREE_ENDPOINT, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })).ok; } catch (_) {}
-        if (ok) { showToast('Subscribed! Stay tuned for updates.'); input.value = ''; }
-        else showToast('Could not subscribe right now — please try WhatsApp', 'error');
+        showToast('Subscribed! Stay tuned for updates.'); input.value = '';
+        const { ok } = await sendEmail({ _subject: 'New newsletter signup', email, message: `Please add ${email} to the updates list.` });
+        if (!ok) { input.value = email; showToast('Could not subscribe right now. Please try again', 'error'); }
     });
 
     loadCart();
