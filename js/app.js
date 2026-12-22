@@ -12,7 +12,7 @@ const FACEBOOK_URL = "https://www.facebook.com/share/1CzJatLrLb/";
 // Quote requests, inquiry lists and newsletter signups are emailed through Web3Forms (web3forms.com, free).
 // Get an access key: open web3forms.com, enter the email that should receive inquiries, and the key is
 // emailed to you. Paste it below. While it is empty, the forms fall back to sending through WhatsApp.
-const WEB3FORMS_KEY = "";
+const WEB3FORMS_KEY = "42eea3a1-7381-4cbb-b6eb-bd692c934119";
 const FORM_ENDPOINT = WEB3FORMS_KEY ? 'https://api.web3forms.com/submit' : '';
 
 /* Sends fields to the inbox. Resolves to { ok, message }; never throws. */
@@ -306,14 +306,14 @@ const productData = [
       features: ["Long-range night vision", "Weather-resistant housing", "Visible deterrent"],
       specs: ["Full HD to 4K resolution options", "Infrared night vision up to 50 m", "IP66/IP67 weatherproof housing", "Fixed or motorised varifocal lens", "Motion detection & alerts to your phone", "PoE or standard power options"],
       idealFor: ["Gates & entrances", "Perimeter walls & fences", "Car parks & driveways", "Building exteriors"],
-      gallery: ["images/prod-cctv-bullet.jpg", G + "cctv-bullet-2.jpg", G + "cctv-bullet-3.jpg", "images/gov-perimeter.jpg"] },
+      gallery: ["images/prod-cctv-bullet.jpg", G + "cctv-bullet-2.jpg", G + "cctv-bullet-3.jpg", "images/ind-industrial.jpg"] },
     { id: "cctv-ptz", cat: "Camera", service: 1, name: "PTZ Camera", img: "images/prod-cctv-ptz.jpg", badge: null,
       desc: "Pan, tilt and zoom camera for large open areas.",
       overview: "A PTZ (pan-tilt-zoom) camera can turn 360°, tilt up and down and zoom in on distant detail — so one camera can cover an area that would otherwise need several. Operators can control it live from a control room or phone, or set it to patrol automatically between preset positions. Solar and 4G models are available for sites without power or internet.",
       features: ["Remote pan, tilt & zoom", "Wide-area coverage", "Ideal for control rooms"],
       specs: ["360° continuous pan and tilt", "Optical zoom for distant detail", "Preset positions & automatic patrol tours", "Long-range infrared night vision", "Weatherproof outdoor housing", "Solar & 4G models for remote sites"],
       idealFor: ["Large yards & compounds", "Car parks", "Industrial sites & farms", "Control-room monitoring"],
-      gallery: ["images/prod-cctv-ptz.jpg", G + "cctv-ptz-2.jpg", "images/ind-industrial.jpg"] },
+      gallery: ["images/prod-cctv-ptz.jpg", G + "cctv-ptz-2.jpg", "images/gov-perimeter.jpg"] },
 
     { id: "fire-panel", cat: "Fire & Emergency", service: 7, name: "Fire Alarm Control Panel", img: "images/prod-fire-panel.jpg", badge: "New",
       desc: "The heart of your fire alarm system.",
@@ -1550,17 +1550,18 @@ window.addEventListener('DOMContentLoaded', () => {
     $('#toTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
     // Newsletter: there is no mailing-list service behind this, so signups are sent
-    // to you through Formspree (if set) or WhatsApp — never silently dropped.
+    // to your inbox through Web3Forms. Without WEB3FORMS_KEY they cannot be delivered,
+    // so the visitor is told signup is unavailable rather than shown a false success.
     $('#newsletterBtn').addEventListener('click', async () => {
         const input = $('#newsletterEmail'), email = input.value.trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Please enter a valid email', 'error'); return; }
-        if (!FORM_ENDPOINT) {
-            window.open(waLink(`Hello Cretech Systems, please add me to your updates list: ${email}`), '_blank');
-            showToast('WhatsApp opened — tap Send to subscribe'); input.value = ''; return;
-        }
-        showToast('Subscribed! Stay tuned for updates.'); input.value = '';
+        if (!FORM_ENDPOINT) { showToast('Email signup is not available yet. Please check back soon', 'error'); return; }
+        const btn = $('#newsletterBtn');
+        btn.disabled = true;
         const { ok } = await sendEmail({ _subject: 'New newsletter signup', email, message: `Please add ${email} to the updates list.` });
-        if (!ok) { input.value = email; showToast('Could not subscribe right now. Please try again', 'error'); }
+        btn.disabled = false;
+        if (!ok) { showToast('Could not subscribe right now. Please try again', 'error'); return; }
+        showToast('Subscribed! Stay tuned for updates.'); input.value = '';
     });
 
     loadCart();

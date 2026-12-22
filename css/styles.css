@@ -447,6 +447,9 @@ section.block { padding: 110px 0; position: relative; }
 .c-item i { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: rgba(255,255,255,.07); color: var(--glow); display: grid; place-items: center; }
 .c-item small { display: block; color: #8FA2BE; font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; }
 .c-item a, .c-item span { color: #fff; text-decoration: none; font-weight: 500; word-break: break-word; }
+.c-item a, .c-item i { transition: color .2s, background .2s; }
+.c-item a:hover, .c-item a:focus-visible { color: var(--glow); text-decoration: underline; text-underline-offset: 3px; }
+.c-item:has(a:hover) i, .c-item:has(a:focus-visible) i { background: var(--green); color: #fff; }
 .map-container { border-radius: 18px; overflow: hidden; margin-top: 10px; position: relative; }
 .map-container iframe { width: 100%; height: 220px; border: 0; display: block; filter: grayscale(.3) contrast(1.05); }
 
