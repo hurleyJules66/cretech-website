@@ -1031,3 +1031,6 @@ a.product-img { display: block; color: inherit; }
 @media (max-width: 420px) { .iq-row { grid-template-columns: 1fr; } }
 
 .field label .optional { font-weight: 400; color: var(--muted); font-size: .85em; }
+
+.topbar .tb-social { display: inline-flex; gap: 14px; }
+.topbar .tb-social i { margin: 0; font-size: .95rem; }

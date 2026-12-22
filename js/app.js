@@ -7,6 +7,8 @@ const WA_NUMBER = "254724083199";
 const PHONE_DISPLAY = "+254 724 083 199";
 const PHONE_TEL = "+254724083199";
 const EMAIL = "info.creationstechsolutions254@gmail.com";
+const INSTAGRAM_URL = "https://www.instagram.com/creationstechsolutions?utm_source=qr&igsh=dWw2cTY1amJub2ox";
+const FACEBOOK_URL = "https://www.facebook.com/share/1CzJatLrLb/";
 // Quote requests, inquiry lists and newsletter signups are emailed through Web3Forms (web3forms.com, free).
 // Get an access key: open web3forms.com, enter the email that should receive inquiries, and the key is
 // emailed to you. Paste it below. While it is empty, the forms fall back to sending through WhatsApp.
@@ -55,8 +57,7 @@ const serviceOrder = [0, 1, 8, 2, 3, 4, 5, 6, 7];
 /* Footer "Solutions" links → the service card they open on the Services page. */
 const footerSolutions = [
     { label: "Controlled Parking", service: 0 },
-    { label: "Security Control", service: 1 },
-    { label: "Access Control", service: 2 },
+    { label: "Security & Access Control", service: 1 },
     { label: "ICT Networking", service: 4 },
     { label: "Automation", service: 5 },
     { label: "Smart Lighting", service: 5 }
@@ -563,7 +564,7 @@ async function checkout(e) {
 // Optional: send the same list through WhatsApp instead.
 function waInquiry() {
     if (cart.length === 0) { showToast('Your inquiry list is empty', 'error'); return; }
-    window.open(waLink(`Hello Cretech Systems! I'd like to inquire about:\n\n${cartItemsText()}\n\nPlease contact me for installation details and pricing.`), '_blank');
+    window.open(waLink(`Hello Cretech Systems! I'd like to inquire about:\n\n${cartItemsText()}`), '_blank');
     showToast('Opening WhatsApp with your inquiry…');
 }
 function toggleCart(force) {
@@ -1329,6 +1330,8 @@ function renderContact() {
                 <div class="c-item"><i class="fas fa-phone"></i><div><small>Call</small><a href="tel:${PHONE_TEL}">${PHONE_DISPLAY}</a></div></div>
                 <div class="c-item"><i class="fab fa-whatsapp"></i><div><small>WhatsApp</small><a href="${waLink('Hello Cretech Systems!')}" target="_blank" rel="noopener">Chat with us now</a></div></div>
                 <div class="c-item"><i class="fas fa-envelope"></i><div><small>Email</small><a href="mailto:${EMAIL}">${EMAIL}</a></div></div>
+                <div class="c-item"><i class="fab fa-instagram"></i><div><small>Instagram</small><a href="${INSTAGRAM_URL}" target="_blank" rel="noopener">@creationstechsolutions</a></div></div>
+                <div class="c-item"><i class="fab fa-facebook-f"></i><div><small>Facebook</small><a href="${FACEBOOK_URL}" target="_blank" rel="noopener">${FACEBOOK_URL}</a></div></div>
                 <div class="c-item"><i class="fas fa-clock"></i><div><small>Office hours</small><span>Mon–Fri: 8am – 6pm · 24/7 emergency</span></div></div>
                 <div class="map-container"><iframe title="Cretech Systems location" src="https://maps.google.com/maps?q=Westlands%2C%20Nairobi%2C%20Kenya&t=&z=14&ie=UTF8&iwloc=&output=embed" allowfullscreen loading="lazy"></iframe></div>
             </div>
